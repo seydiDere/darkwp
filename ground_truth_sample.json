@@ -1,0 +1,10 @@
+{
+  "target": "https://public-firing-range.appspot.com",
+  "expected": [
+    {"name": "SQL Injection", "match": ["sqli", "sql injection"]},
+    {"name": "Reflected XSS",  "match": ["xss"]},
+    {"name": "Open Redirect",  "match": ["redirect"]},
+    {"name": ".env exposure",  "match": [".env"]},
+    {"name": "Security headers", "match": ["eksik guvenlik", "header"]}
+  ]
+}

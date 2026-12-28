@@ -617,6 +617,11 @@ class Http:
             if "Accept" not in hdrs: hdrs["Accept"]=random.choice(["text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8","application/json, text/plain, */*","*/*"])
             if "Accept-Language" not in hdrs: hdrs["Accept-Language"]=random.choice(["tr-TR,tr;q=0.9,en;q=0.8","en-US,en;q=0.9","tr,en;q=0.8"])
             if "Connection" not in hdrs: hdrs["Connection"]="keep-alive"
+            if "Sec-Fetch-Mode" not in hdrs and random.random() < 0.8:
+                hdrs["Sec-Fetch-Mode"]=random.choice(["navigate","cors","no-cors"])
+                hdrs["Sec-Fetch-Site"]=random.choice(["same-origin","none","cross-site"])
+            if "Referer" not in hdrs and random.random() < 0.5:
+                hdrs["Referer"]=url
         except Exception: pass
         timeout=timeout or self.timeout
         if not self.use_urllib:
@@ -2292,7 +2297,7 @@ def do_scan(a,oob,db,target,qtable,browser=None):
          "headers":hdrs,"qtable":qtable,"exclude":getattr(a,"exclude",None),"epss":getattr(a,"epss",False),"max_seconds":getattr(a,"max_seconds",0)}
     bus=Bus(cfg); load_stats(bus,"darkwp_bandit.json"); bus.old_keys=db.known(target)
     bus.min_confidence=getattr(a,"min_confidence",None); bus.hide_info=getattr(a,"hide_info",False)
-    bus.goal=getattr(a,"goal",None); bus.profile_path=getattr(a,"profile",None)
+    bus.goal=getattr(a,"goal",None); bus.profile_path=getattr(a,"profile",None); bus.stop_on_goal=bool(getattr(a,"stop_on_goal",False) or getattr(a,"goal",None))
     try: bus.min_interval=float(getattr(a,"min_interval",None) or getattr(bus,"min_interval",0) or 0.03)
     except Exception: pass
     if getattr(a,"resume",False):
@@ -2401,6 +2406,7 @@ def main():
     ap.add_argument("--min-confidence",default=None)
     ap.add_argument("--hide-info",action="store_true")
     ap.add_argument("--min-interval",type=float,default=None)
+    ap.add_argument("--stop-on-goal",action="store_true")
     ap.add_argument("--goal",default=None)
     ap.add_argument("--profile",default=None)
     ap.add_argument("--autoinstall",action="store_true"); ap.add_argument("--no-autoinstall",action="store_true")

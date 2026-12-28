@@ -52,3 +52,6 @@ class AutonomyAgent(Agent):
             ok = len(bus.findings) > 0 and bool(bus.points)
             why = "findings=%d points=%d" % (len(bus.findings), len(bus.points))
         bus.log("  [GOAL:%s] %s (%s)" % (goal, "ACHIEVED" if ok else "not-yet", why))
+        if ok and getattr(bus, "stop_on_goal", False):
+            try: dw.STOP_EVENT.set()
+            except Exception: pass

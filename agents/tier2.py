@@ -29,13 +29,18 @@ class RaceConditionAgent(Agent):
                         res = list(ex.map(one, range(8)))
             except Exception:
                 continue
-            uniq = set()
-            for r in res:
-                if r: uniq.add((r.status_code, (r.text or "")[:200]))
-            if len(uniq) > 1:
+            codes = [r.status_code for r in res if r]
+            if not codes: continue
+            if 429 in codes or 503 in codes: continue
+            texts = [(r.text or "") for r in res if r and r.status_code == 200]
+            status_diff = len(set(codes)) > 1
+            text_diff = len(texts) >= 4 and len(set(t[:500] for t in texts)) > 1
+            if status_diff or text_diff:
                 bus.add_finding("Race/Paralel istek tutarsizligi (olasi)", "Low", p["url"],
-                    "paralel yanitlar farkli", str(len(uniq)) + " farkli yanit", exploited=False,
-                    confidence="olası", how="8 paralel istek", category="Race")
+                    "paralel yanitlar farkli",
+                    "kodlar=%s metin_fark=%s" % (sorted(set(codes)), text_diff),
+                    exploited=False, confidence="olası",
+                    how="8 paralel istek (NoJitter)", category="Race")
 
 class DeserializationAgent(Agent):
     name = "DeserializationAgent"
