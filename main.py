@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# DarkWP v20.0 — Kivy APK arayuzu
+# DarkWP v20.0 — Kivy APK arayuzu (v2: dp/sp duzenli)
 import os, sys, threading, argparse
 BASE = os.path.dirname(os.path.abspath(__file__))
 try: os.chdir(BASE)
@@ -13,21 +13,22 @@ except Exception: pass
 
 from kivy.app import App
 from kivy.clock import Clock
+from kivy.metrics import dp, sp
 from kivy.core.window import Window
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.textinput import TextInput
 from kivy.uix.button import Button
 from kivy.uix.label import Label
-from kivy.uix.scrollview import ScrollView
 
-Window.clearcolor = (0.06, 0.06, 0.07, 1)
+try: Window.softinput_mode = "below_target"
+except Exception: pass
+Window.clearcolor = (0.06, 0.06, 0.08, 1)
 
 LOGS = []
 STATE = {"running": False, "done": False, "error": None, "findings": [], "summary": {}}
 LAST_BUS = {}
 
-# --- log ve report hook (webapp ile ayni mantik) ---
 try:
     _orig_log = dw.Bus.log
     def _hook_log(self, msg):
@@ -79,17 +80,21 @@ def run_scan(cfg):
 
 class Root(BoxLayout):
     def __init__(self, **kw):
-        super().__init__(orientation="vertical", padding=10, spacing=8, **kw)
+        super().__init__(orientation="vertical", padding=dp(10), spacing=dp(6), **kw)
 
-        self.add_widget(Label(text="Hedef URL", size_hint=(1, None), height=22, halign="left"))
+        self.add_widget(Label(text="Hedef URL", size_hint_y=None, height=dp(20), font_size=sp(13)))
         self.url = TextInput(text="https://public-firing-range.appspot.com", multiline=False,
-                             size_hint=(1, None), height=48, font_size=16)
+                             size_hint_y=None, height=dp(44), font_size=sp(16),
+                             padding=[dp(6), dp(8)])
         self.add_widget(self.url)
 
-        g = GridLayout(cols=4, size_hint=(1, None), height=130, spacing=6)
+        g = GridLayout(cols=4, spacing=dp(4), size_hint_y=None)
+        g.row_default_height = dp(36)
+        g.row_force_default = True
+        g.height = dp(4 * 36 + 3 * 4 + 6)
         def fld(lbl, val):
-            g.add_widget(Label(text=lbl))
-            ti = TextInput(text=str(val), multiline=False)
+            g.add_widget(Label(text=lbl, font_size=sp(12)))
+            ti = TextInput(text=str(val), multiline=False, font_size=sp(13), padding=[dp(4), dp(6)])
             g.add_widget(ti)
             return ti
         self.threads   = fld("Threads", 6)
@@ -102,23 +107,24 @@ class Root(BoxLayout):
         self.skip      = fld("Skip", "browser,tool")
         self.add_widget(g)
 
-        hb = BoxLayout(size_hint=(1, None), height=54, spacing=8)
-        self.btn_start = Button(text="Taramayi Baslat", background_color=(0.0, 0.8, 0.8, 1))
+        hb = BoxLayout(size_hint_y=None, height=dp(48), spacing=dp(8))
+        self.btn_start = Button(text="Taramayi Baslat", font_size=sp(15), background_color=(0.0, 0.6, 0.55, 1))
         self.btn_start.bind(on_release=self.on_start)
-        self.btn_stop = Button(text="Durdur", background_color=(0.9, 0.25, 0.25, 1))
+        self.btn_stop = Button(text="Durdur", font_size=sp(15), background_color=(0.55, 0.20, 0.20, 1))
         self.btn_stop.bind(on_release=self.on_stop)
-        hb.add_widget(self.btn_start); hb.add_widget(self.btn_stop)
+        hb.add_widget(self.btn_start)
+        hb.add_widget(self.btn_stop)
         self.add_widget(hb)
 
-        self.status = Label(text="Hazir.", size_hint=(1, None), height=26, halign="left")
+        self.status = Label(text="Hazir.", size_hint_y=None, height=dp(22), font_size=sp(12))
         self.add_widget(self.status)
 
-        self.logbox = Label(text="", size_hint=(1, 1), halign="left", valign="top",
-                            font_size=12, color=(0.85, 0.85, 0.85, 1))
-        sv = ScrollView()
-        sv.add_widget(self.logbox)
-        self.add_widget(sv)
-
+        self.logbox = TextInput(text="", readonly=True, multiline=True, font_size=sp(11),
+                                size_hint=(1, 1),
+                                background_color=(0.03, 0.03, 0.05, 1),
+                                foreground_color=(0.85, 0.85, 0.85, 1))
+        self.add_widget(self.logbox)
+        self._log_n = 0
         Clock.schedule_interval(self.refresh, 0.5)
 
     def on_start(self, *a):
@@ -154,8 +160,9 @@ class Root(BoxLayout):
         self.status.text = "Durduruluyor..."
 
     def refresh(self, dt):
-        if LOGS:
-            self.logbox.text = "\n".join(LOGS[-400:])
+        if len(LOGS) != self._log_n:
+            self._log_n = len(LOGS)
+            self.logbox.text = "\n".join(LOGS[-300:])
         if not STATE.get("running"):
             if STATE.get("error"):
                 self.status.text = "HATA: " + str(STATE["error"])[:120]
