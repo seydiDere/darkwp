@@ -488,6 +488,8 @@ class Bus:
             self._links_warned=True; self.log("  [!] link limiti (5000) doldu -> yeni linkler eklenmiyor")
         return False
     def add_finding(self,name,sev,url="",detail="",evidence="",exploited=False,how="",category="",confidence="",verification=None):
+        if verification and not confidence:
+            confidence = "kesin" if len(verification) >= 2 else "olası"
         key=(name,url,detail,(evidence or "")[:100])
         with self._lock:
             if key in self._finding_keys: return None
