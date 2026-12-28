@@ -24,8 +24,9 @@ class RaceConditionAgent(Agent):
                 except Exception:
                     return None
             try:
-                with dw.ThreadPoolExecutor(max_workers=8) as ex:
-                    res = list(ex.map(one, range(8)))
+                with dw._NoJitter(bus):
+                    with dw.ThreadPoolExecutor(max_workers=8) as ex:
+                        res = list(ex.map(one, range(8)))
             except Exception:
                 continue
             uniq = set()

@@ -1,6 +1,6 @@
 # agents/tier4.py — DarkWP ek ajanlar (Wayback / SourceMap / DNS brute)
 import sys, re, json, socket
-from urllib.parse import urlsplit, urljoin, urlparse
+from urllib.parse import urlsplit, urljoin, urlparse, parse_qsl, urlunsplit
 from concurrent.futures import ThreadPoolExecutor
 
 dw = sys.modules.get("darkwp") or sys.modules.get("__main__")

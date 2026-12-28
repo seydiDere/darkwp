@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""darkwp v20.0 - Tam Otonom Sizma Sistemi | python darkwp.py -u link | --selftest"""
+"""darkwp v21.0 - Tam Otonom Sizma Sistemi | python darkwp.py -u link | --selftest"""
 import argparse, json, re, socket, ssl, sys, time, shlex, subprocess, datetime, sqlite3, math, html
 import urllib.request, urllib.error, urllib.parse, base64, hmac, hashlib, uuid, shutil, tempfile, gzip
 import glob, importlib.util, http.server, threading, random, os
@@ -2246,7 +2246,7 @@ def report(bus,db):
         fh.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>Pentest "+e(bus.target)+"</title>"
         "<style>body{font-family:sans-serif;margin:24px;background:#111;color:#eee}h1{color:#0ff}table{border-collapse:collapse;width:100%}"
         "td,th{border:1px solid #333;padding:6px}th{background:#222}.k{color:#0f0}</style></head><body>"
-        f"<h1>Pentest Raporu v20.0</h1><p>Hedef: <b>{e(bus.target)}</b> | {datetime.datetime.now()}</p>"
+        f"<h1>Pentest Raporu v21.0</h1><p>Hedef: <b>{e(bus.target)}</b> | {datetime.datetime.now()}</p>"
         f"<p>Risk: <b class='k'>{risk}/100</b> | WAF: {e(bus.data['waf'] or '-')} | Exploited: {len(exp)} | Yeni: {len(newf)} | Istek: {bus.req_count}</p>"
         f"<h2>NE YAPTIM</h2><ul>{''.join('<li>'+e(d)+'</li>' for d in did)}</ul>"
         +(f"<h2>AI Triyaj</h2><p>{e(triage)}</p>" if triage else "")+shots+
@@ -2293,7 +2293,7 @@ def do_scan(a,oob,db,target,qtable,browser=None):
     bus=Bus(cfg); load_stats(bus,"darkwp_bandit.json"); bus.old_keys=db.known(target)
     bus.min_confidence=getattr(a,"min_confidence",None); bus.hide_info=getattr(a,"hide_info",False)
     bus.goal=getattr(a,"goal",None); bus.profile_path=getattr(a,"profile",None)
-    try: bus.min_interval=float(getattr(bus,"min_interval",0) or 0.03)
+    try: bus.min_interval=float(getattr(a,"min_interval",None) or getattr(bus,"min_interval",0) or 0.03)
     except Exception: pass
     if getattr(a,"resume",False):
         try: st=db.load_state(target)
@@ -2386,7 +2386,7 @@ def selftest():
 
 def main():
     global AUTOINSTALL
-    ap=argparse.ArgumentParser(description="darkwp v20.0")
+    ap=argparse.ArgumentParser(description="darkwp v21.0")
     ap.add_argument("-u","--url",default=None); ap.add_argument("-l","--list",default=None)
     ap.add_argument("--workers",type=int,default=3); ap.add_argument("--threads",type=int,default=20)
     ap.add_argument("--timeout",type=int,default=10); ap.add_argument("--max-pages",type=int,default=40)
@@ -2400,6 +2400,7 @@ def main():
     ap.add_argument("--max-seconds",type=int,default=0)
     ap.add_argument("--min-confidence",default=None)
     ap.add_argument("--hide-info",action="store_true")
+    ap.add_argument("--min-interval",type=float,default=None)
     ap.add_argument("--goal",default=None)
     ap.add_argument("--profile",default=None)
     ap.add_argument("--autoinstall",action="store_true"); ap.add_argument("--no-autoinstall",action="store_true")
@@ -2414,7 +2415,7 @@ def main():
  | | | |/ _` | '__| ' // | /| / /  | |_) | '_ \
  | |_| | (_| | |  | . \__/ |/ /   |  __/| |_) |
  |____/ \__,_|_|  |_|\_\    /_/    |_|   | .__/
-        Tam Otonom Sizma v20.0
+        Tam Otonom Sizma v21.0
 """+C.W)
     if a.selftest: ok=selftest(); sys.exit(0 if ok else 1)
     if not a.url and not a.list: ap.error("-u veya -l gerekli")

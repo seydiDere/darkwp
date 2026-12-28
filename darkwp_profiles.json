@@ -1,0 +1,23 @@
+{
+  "https://example.com": {
+    "target": "https://example.com",
+    "ts": 1798485380.9021893,
+    "tech": [
+      "Server=cloudflare"
+    ],
+    "waf": "Cloudflare",
+    "open_ports": [
+      80,
+      443,
+      8443
+    ],
+    "authenticated": false,
+    "findings": 2,
+    "exploited": 0,
+    "creds": 0,
+    "categories": [
+      "Headers",
+      "Info"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# DarkWP v20.0 — Kivy APK arayuzu (v2: dp/sp duzenli)
+# DarkWP v21.0 — Kivy APK arayuzu (v2: dp/sp duzenli)
 import os, sys, threading, argparse
 BASE = os.path.dirname(os.path.abspath(__file__))
 try: os.chdir(BASE)
@@ -175,7 +175,7 @@ class Root(BoxLayout):
 
 class DarkWPApp(App):
     def build(self):
-        self.title = "DarkWP v20.0"
+        self.title = "DarkWP v21.0"
         return Root()
 
 

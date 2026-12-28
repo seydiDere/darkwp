@@ -11,3 +11,8 @@ __pycache__/
 *.pyc
 *.apk
 empty.txt
+v21part_*
+v21_kod.txt
+fix_*.py
+*.bak*
+harvest_*.json
