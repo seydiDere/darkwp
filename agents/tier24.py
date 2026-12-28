@@ -11,6 +11,12 @@ def _vt(v):
         return (0,)
 
 
+def _lt(a, b):
+    va, vb = _vt(a), _vt(b)
+    a = va + (0,) * (3 - len(va)); b = vb + (0,) * (3 - len(vb))
+    return a < b
+
+
 def _le(a, b):
     va, vb = _vt(a), _vt(b)
     a = va + (0,) * (3 - len(va)); b = vb + (0,) * (3 - len(vb))
@@ -20,7 +26,7 @@ def _le(a, b):
 class WPPluginCVEAgent(Agent):
     name = "WPPluginCVEAgent"
     KNOWN = {
-        "wp-file-manager": ("6.0", "Arbitrary File Upload -> RCE (CVE-2020-25213)"),
+        "wp-file-manager": ("6.9", "CVE-2020-25213 (< 6.9) dosya yukleme -> RCE"),
         "contact-form-7": ("5.3.1", "Unrestricted file upload / eski CVE'ler"),
         "elementor": ("3.5.5", "Dosya yukleme / bilgi sizintisi"),
         "duplicator": ("1.3.26", "Backup/installer.php dosya ifsasi"),
@@ -43,10 +49,14 @@ class WPPluginCVEAgent(Agent):
                     key = k; break
             if not key: continue
             maxv, desc = self.KNOWN[key]
-            if _le(ver, maxv):
+            if str(key).lower() == "wp-file-manager":
+                _vuln = _lt(ver, maxv); _cmp = "<"
+            else:
+                _vuln = _le(ver, maxv); _cmp = "<="
+            if _vuln:
                 bus.add_finding("WP eklenti zafiyeti (olasi): %s %s" % (slug, ver),
                     "High", getattr(bus, "target", ""),
-                    detail="<= %s | %s" % (maxv, desc),
+                    detail="%s %s | %s" % (_cmp, maxv, desc),
                     evidence="plugin=%s version=%s" % (slug, ver),
                     exploited=False, confidence="olası",
                     how="surum karsilastirma", category="WP-CVE",

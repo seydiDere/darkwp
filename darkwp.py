@@ -482,6 +482,11 @@ class Bus:
         if self.deadline and time.time() > self.deadline: return True
         return False
     def add_link(self,u):
+        try:
+            if isinstance(u, str) and "#" in u:
+                _sp=urlsplit(u); u=urlunsplit((_sp.scheme,_sp.netloc,_sp.path,_sp.query,""))
+        except Exception:
+            pass
         if len(self.links) < getattr(self,"max_links",5000):
             self.links.add(u); return True
         if not getattr(self,"_links_warned",False):
@@ -490,13 +495,15 @@ class Bus:
     def add_finding(self,name,sev,url="",detail="",evidence="",exploited=False,how="",category="",confidence="",verification=None):
         if verification and not confidence:
             confidence = "kesin" if len(verification) >= 2 else "olası"
+        if not confidence:
+            confidence = "olası" if evidence else "spekülatif"
         key=(name,url,detail,(evidence or "")[:100])
         with self._lock:
             if key in self._finding_keys: return None
             self._finding_keys.add(key)
             f={"name":name,"severity":sev,"url":url,"detail":detail,"evidence":(evidence or "")[:600],"exploited":exploited,
                "how":how,"category":category,"confidence":confidence,"remediation":remed(category),
-               "cvss":cvss_estimate(sev,exploited,confidence),"epss":None,"agent":getattr(self,"current_agent",""),"verification":list(verification or [])}
+               "cvss":cvss_estimate(sev,exploited,confidence),"epss":None,"agent":getattr(self,"current_agent",""),"verification":list(verification or []),"verified":bool(evidence) or bool(verification)}
             self.findings.append(f)
         col=SEV_COLOR.get(sev,C.W); mark="EXPLOITED" if exploited else sev.upper()
         self.log(f"  {col}[{mark}]{C.W} {name}"+(f" {C.CY}-> {url}{C.W}" if url else ""))
@@ -658,6 +665,15 @@ class Http:
                             _mi=min(3.0, max(0.5, _mi*1.6 if _mi else 0.5))
                             self.bus.min_interval=_mi
                             self.bus._throttle=min(2.0,self.bus._throttle+0.5)
+                            try:
+                                _t=int(getattr(self.bus,"threads",6)); _nt=max(2,int(_t*0.75))
+                                if _nt < _t:
+                                    self.bus.threads=_nt
+                                    if not getattr(self.bus,"_conc_warned",False):
+                                        self.bus._conc_warned=True
+                                        self.bus.log("  [rate] eszamanlilik %d -> %d (429/WAF)" % (_t,_nt))
+                            except Exception:
+                                pass
                             _cd=2.0 if r.status_code==429 else 5.0
                             self._rotate_proxy()
                             self.bus._cool_until=max(getattr(self.bus,"_cool_until",0.0), time.time()+_cd)
@@ -674,8 +690,19 @@ class Http:
                         with self.bus._lock:
                             self.bus._throttle=max(0.0,self.bus._throttle*0.98)
                             if getattr(self.bus,"min_interval",0.0)>0:
-                                self.bus.min_interval=max(0.0,self.bus.min_interval*0.98)
+                                self.bus.min_interval=max(0.02,self.bus.min_interval*0.95)
                             self.bus._err_streak=0
+                            try:
+                                _sc=getattr(self.bus,"_ok_streak",0)+1
+                                self.bus._ok_streak=_sc
+                                if _sc >= 25:
+                                    self.bus._ok_streak=0
+                                    _t=int(getattr(self.bus,"threads",6))
+                                    _mx=int(getattr(self.bus,"_threads_max",_t) or _t)
+                                    if _t < _mx:
+                                        self.bus.threads=_t+1
+                            except Exception:
+                                pass
                     return Resp(r.status_code,r.text,{k.lower():v for k,v in r.headers.items()},r.url,list(r.cookies))
                 except Exception as e:
                     with self.bus._req_lock:
@@ -745,7 +772,13 @@ class Http:
                 time.sleep(2)
                 try: resp=opener.open(req,timeout=timeout)
                 except Exception: pass
-            raw=resp.read()
+            try:
+                raw=resp.read()
+            except Exception as _re:
+                if hasattr(_re, "partial") and _re.partial is not None:
+                    raw=_re.partial
+                else:
+                    raise
             enc=(resp.headers.get("Content-Encoding","") or "").lower()
             if "gzip" in enc:
                 try: raw=gzip.decompress(raw)
@@ -2350,7 +2383,9 @@ def do_scan(a,oob,db,target,qtable,browser=None):
             bus.proxy_pool = ProxyPool(["socks5h://127.0.0.1:9050"])
     except Exception:
         pass
-    try: bus.min_interval=float(getattr(a,"min_interval",None) or getattr(bus,"min_interval",0) or 0.03)
+    try: bus.min_interval=float(getattr(a,"min_interval",None) or getattr(bus,"min_interval",0) or 0.20)
+    except Exception: pass
+    try: bus._threads_max=int(getattr(bus,"threads",6) or 6)
     except Exception: pass
     if getattr(a,"resume",False):
         try: st=db.load_state(target)
@@ -2372,6 +2407,25 @@ def do_scan(a,oob,db,target,qtable,browser=None):
     print(f"{C.BOLD}Hedef:{C.W} {target}\nLog: {logpath}")
     sup=Supervisor(bus,http)
     skip=[s.strip().lower() for s in (getattr(a,"skip",None) or "").split(",") if s.strip()]
+    try:
+        if "browser" not in skip:
+            _hb = False
+            try:
+                import playwright  # noqa
+                _hb = True
+            except Exception: pass
+            if not _hb:
+                try:
+                    import selenium  # noqa
+                    _hb = True
+                except Exception: pass
+            if not _hb: skip.append("browser")
+        if "tool" not in skip:
+            import shutil as _sh
+            if not (_sh.which("nuclei") or _sh.which("dalfox") or _sh.which("subfinder")):
+                skip.append("tool")
+    except Exception:
+        pass
     all_agents=[ReconAgent(),CrawlAgent(),BrowserCrawlerAgent(),FlowAgent(),JSAnalyzerAgent(),OpenAPIAgent(),ToolAgent(),
                 SubdomainAgent(),TemplateAgent(),SQLiAgent(),CMdiAgent(),LFIAgent(),SSRFAgent(),RedirectAgent(),XSSAgent(),
                 DOMXSSAgent(),StoredXSSAgent(),SSTIAgent(),XXEAgent(),NoSQLAgent(),IDORAgent(),JWTAgent(),AuthBypassAgent(),

