@@ -410,6 +410,31 @@ class BrowserEngine:
             elif self.driver: self.driver.quit()
         except Exception: pass
 
+_SECRET_KEYS=("PASS","SECRET","KEY","TOKEN","PASSWORD","APIKEY","API_KEY")
+def mask_secrets(text):
+    try:
+        t=str(text)
+        for k in _SECRET_KEYS:
+            t=re.sub(r'('+k+r'[A-Z_]*\s*[=:]\s*)([^\s,;\n]{2,})', r'\1***REDACTED***', t, flags=re.I)
+        return t
+    except Exception:
+        return text
+
+def _chmod_private(path):
+    try: os.chmod(path, 0o600)
+    except Exception: pass
+
+def _collect_cookies(bus):
+    out=[]
+    try:
+        h=getattr(bus,"http",None)
+        if h is not None and getattr(h,"_shared_cookies",None) is not None:
+            for c in h._shared_cookies:
+                out.append({"name":c.name,"value":c.value,"domain":c.domain,
+                            "path":c.path,"secure":bool(getattr(c,"secure",False))})
+    except Exception: pass
+    return out
+
 class Bus:
     def __init__(self,cfg):
         self.target=cfg["target"]; u=urlparse(self.target)
@@ -430,6 +455,7 @@ class Bus:
         self.candidates=[]; self._ckeys=set(); self.findings=[]; self._finding_keys=set()
         self.errors=[]; self.old_keys=set()
     def log(self,msg):
+        msg=mask_secrets(msg)
         print(msg)
         try:
             with self._lock:
@@ -454,6 +480,12 @@ class Bus:
     def stopping(self):
         if STOP_EVENT.is_set(): return True
         if self.deadline and time.time() > self.deadline: return True
+        return False
+    def add_link(self,u):
+        if len(self.links) < getattr(self,"max_links",5000):
+            self.links.add(u); return True
+        if not getattr(self,"_links_warned",False):
+            self._links_warned=True; self.log("  [!] link limiti (5000) doldu -> yeni linkler eklenmiyor")
         return False
     def add_finding(self,name,sev,url="",detail="",evidence="",exploited=False,how="",category="",confidence="",verification=None):
         key=(name,url,detail,(evidence or "")[:100])
@@ -518,6 +550,7 @@ class Bus:
                 self.data["coverage"]["agents"]=set(cov.get("agents",[]) or [])
                 self.data["coverage"]["techniques"]=set(cov.get("techniques",[]) or [])
             except Exception: pass
+        self._pending_cookies=st.get("cookies",[]) or []
         self.resume_loaded=True
 
 class Oracle:
@@ -655,7 +688,7 @@ def parse_html(bus,page_url,htmltext):
     for href in p.links:
         full=urljoin(page_url,href)
         if urlparse(full).netloc!=bus.host or not bus.in_scope(full): continue
-        if full not in bus.links: bus.links.add(full); new.append(full)
+        if full not in bus.links: bus.add_link(full); new.append(full)
         sp=urlsplit(full)
         if sp.query:
             data=dict(parse_qsl(sp.query,keep_blank_values=True))
@@ -679,7 +712,7 @@ def extract_js(bus,page_url,text):
     for m in re.findall(r"[\"'`](/[A-Za-z0-9_\-./?=&%]+)[\"'`]",text):
         full=urljoin(page_url,m)
         if urlparse(full).netloc!=bus.host or not bus.in_scope(full): continue
-        bus.links.add(full); sp=urlsplit(full)
+        bus.add_link(full); sp=urlsplit(full)
         if sp.query:
             data=dict(parse_qsl(sp.query,keep_blank_values=True))
             if data: bus.add_point(urlunsplit((sp.scheme,sp.netloc,sp.path,"","")),"GET",data)
@@ -823,16 +856,16 @@ class ReconAgent(Agent):
         if got: bus.log(f"  {len(got)} alt alan"); bus.add_finding("Alt alan adlari","Info",bus.target,", ".join(sorted(got)[:30]),category="Recon")
     def robots(self,bus,http):
         for p in ("robots.txt","sitemap.xml"):
-            r=http.request(urljoin(bus.target+"/",p))
+            r=http.request(urljoin(bus.target.split("?")[0].split("#")[0]+"/",p))
             if r and r.status_code==200:
                 for m in re.findall(r"(?:Disallow|Allow):\s*(\S+)",r.text):
                     if m and m!="/":
-                        u=urljoin(bus.target+"/",m).split("?")[0]
-                        if urlparse(u).netloc==bus.host: bus.links.add(u)
+                        u=urljoin(bus.target.split("?")[0].split("#")[0]+"/",m).split("?")[0]
+                        if urlparse(u).netloc==bus.host: bus.add_link(u)
                 for m in re.findall(r"<loc>\s*([^<]+)\s*</loc>",r.text):
                     u=m.strip()
                     if urlparse(u).netloc==bus.host:
-                        bus.links.add(u); sp=urlsplit(u)
+                        bus.add_link(u); sp=urlsplit(u)
                         if sp.query:
                             data=dict(parse_qsl(sp.query,keep_blank_values=True))
                             if data: bus.add_point(urlunsplit((sp.scheme,sp.netloc,sp.path,"","")),"GET",data)
@@ -941,7 +974,7 @@ class BrowserCrawlerAgent(Agent):
             try:
                 if urlparse(u).netloc!=bus.host: continue
                 base=u.split("#")[0]
-                if base not in bus.links: bus.links.add(base); added+=1
+                if base not in bus.links: bus.add_link(base); added+=1
                 sp=urlsplit(base)
                 if sp.query:
                     data=dict(parse_qsl(sp.query,keep_blank_values=True))
@@ -961,7 +994,7 @@ class FlowAgent(Agent):
             try:
                 if urlparse(u).netloc!=bus.host: continue
                 base=u.split("#")[0]
-                if base not in bus.links: bus.links.add(base); added+=1
+                if base not in bus.links: bus.add_link(base); added+=1
             except Exception: pass
         if res.get("after_url") and res["after_url"]!=bus.target:
             bus.add_finding("Form sonrasi akis/URL degisti","Info",res["after_url"],"form gonderildi","",exploited=False,how="Playwright form",category="Recon")
@@ -990,7 +1023,7 @@ class JSAnalyzerAgent(Agent):
                     if 8<len(val)<200: found.add(val)
             for m in re.findall(r"[\"'`](/[A-Za-z0-9_\-./?=&%]+)[\"'`]",r.text):
                 full=urljoin(u,m)
-                if urlparse(full).netloc==bus.host and full not in bus.links: bus.links.add(full); eps+=1
+                if urlparse(full).netloc==bus.host and full not in bus.links: bus.add_link(full); eps+=1
         if found:
             bus.add_finding("JS dosyalarinda secret/anahtar","High",bus.target,", ".join(list(found)[:10]),exploited=True,confidence="olası",how="JS regex",category="Secrets")
         bus.log(f"  {len(js)} JS, {eps} endpoint, {len(found)} secret")
@@ -1000,7 +1033,7 @@ class OpenAPIAgent(Agent):
     def discover(self,bus,http):
         total=0
         for path in ("/swagger.json","/openapi.json","/api-docs","/v2/api-docs","/swagger/v1/swagger.json"):
-            url=urljoin(bus.target+"/",path.lstrip("/")); r=http.request(url)
+            url=urljoin(bus.target.split("?")[0].split("#")[0]+"/",path.lstrip("/")); r=http.request(url)
             if not r or r.status_code!=200: continue
             try: spec=r.json()
             except Exception: continue
@@ -1008,7 +1041,7 @@ class OpenAPIAgent(Agent):
             cnt=0
             for p,methods in spec.get("paths",{}).items():
                 if not isinstance(methods,dict): continue
-                full=urljoin(bus.target+"/",str(p).lstrip("/"))
+                full=urljoin(bus.target.split("?")[0].split("#")[0]+"/",str(p).lstrip("/"))
                 for m,info in methods.items():
                     if m.upper() not in ("GET","POST","PUT","DELETE","PATCH"): continue
                     params={}
@@ -1095,7 +1128,7 @@ class TemplateAgent(Agent):
     def exploit(self,cand,bus,http):
         tpl=cand["tpl"]
         for req in tpl.get("requests",[]):
-            url=urljoin(bus.target+"/",req["path"].lstrip("/"))
+            url=urljoin(bus.target.split("?")[0].split("#")[0]+"/",req["path"].lstrip("/"))
             r=http.request(url,req["method"],data=req.get("data"),headers=req.get("headers"))
             if self._match(r,req.get("match",{})):
                 bus.add_finding("Sablon: "+tpl.get("name","?"),tpl.get("severity","Low"),url,tpl.get("category",""),clean(r.text)[:140],exploited=True,confidence="kesin",
@@ -1496,7 +1529,7 @@ class AuthBypassAgent(Agent):
     def discover(self,bus,http):
         bus.log(C.BOLD+"\n[A18] AuthBypassAgent"+C.W)
         for p in self.PROBE:
-            url=urljoin(bus.target+"/",p.lstrip("/")); base=http.request(url,allow_redirects=False)
+            url=urljoin(bus.target.split("?")[0].split("#")[0]+"/",p.lstrip("/")); base=http.request(url,allow_redirects=False)
             if base and base.status_code in (401,403):
                 for h in ({"X-Forwarded-For":"127.0.0.1"},{"X-Original-URL":"/"},{"X-Rewrite-URL":"/"},{"X-Forwarded-Host":"localhost"}):
                     r=http.request(url,headers=h,allow_redirects=False)
@@ -1570,13 +1603,13 @@ class FileAgent(Agent):
     name="FileAgent"; handles=["file"]
     def discover(self,bus,http):
         bus.log(C.BOLD+"\n[A22] FileAgent"+C.W)
-        rnd=http.request(urljoin(bus.target+"/","darkwp_nonexistent_9f3k"),allow_redirects=False); rl=len(rnd.text) if rnd else 0
+        rnd=http.request(urljoin(bus.target.split("?")[0].split("#")[0]+"/","darkwp_nonexistent_9f3k"),allow_redirects=False); rl=len(rnd.text) if rnd else 0
         bus.data["soft404_len"]=rl
         wl=load_wordlist()
         def chk(p):
             if STOP_EVENT.is_set(): return None
             if bus.deadline and time.time()>bus.deadline: return None
-            url=urljoin(bus.target+"/",p.lstrip("/")); r=http.request(url,allow_redirects=False)
+            url=urljoin(bus.target.split("?")[0].split("#")[0]+"/",p.lstrip("/")); r=http.request(url,allow_redirects=False)
             if r and r.status_code==200 and not (rl>0 and abs(len(r.text)-rl)<25): return (p,url)
             return None
         CHUNK=max(bus.threads*4,20)
@@ -1618,13 +1651,13 @@ class WPAgent(Agent):
     def discover(self,bus,http):
         if "WordPress" not in bus.data.get("tech",[]): return
         bus.log(C.BOLD+"\n[A23] WPAgent"+C.W)
-        r=http.request(urljoin(bus.target+"/","wp-json/wp/v2/users"))
+        r=http.request(urljoin(bus.target.split("?")[0].split("#")[0]+"/","wp-json/wp/v2/users"))
         if r and r.status_code==200:
             try:
                 names=[u.get("slug") or u.get("name") for u in r.json()]
                 if names: bus.add_finding("WP kullanici ifsasi","Low",bus.target,", ".join(map(str,names[:10])),exploited=True,how="wp-json/wp/v2/users",category="WP")
             except Exception: pass
-        r=http.request(urljoin(bus.target+"/","xmlrpc.php"))
+        r=http.request(urljoin(bus.target.split("?")[0].split("#")[0]+"/","xmlrpc.php"))
         if r and r.status_code in (200,405): bus.add_finding("xmlrpc.php acik","Low",bus.target,"Brute riski",category="WP")
 
 class GraphQLAgent(Agent):
@@ -1633,7 +1666,7 @@ class GraphQLAgent(Agent):
     def discover(self,bus,http):
         bus.log(C.BOLD+"\n[A*] GraphQLAgent"+C.W)
         for path in ("/graphql","/api/graphql","/v1/graphql","/query"):
-            url=urljoin(bus.target+"/",path.lstrip("/"))
+            url=urljoin(bus.target.split("?")[0].split("#")[0]+"/",path.lstrip("/"))
             r=http.request(url,"POST",data=self.Q,headers={"Content-Type":"application/json"})
             if r and ("__schema" in r.text or "queryType" in r.text): bus.add_candidate({"type":"graphql","url":url,"score":8}); return
     def exploit(self,cand,bus,http):
@@ -1832,12 +1865,13 @@ class OOBFollowupAgent(Agent):
             for _ in range(4):
                 if STOP_EVENT.is_set(): break
                 time.sleep(0.5)
-        for p in pend:
-            if bus.oob.got(p["token"]):
-                _lbl = p.get("label") or p["type"]
-                if "(OOB)" not in _lbl: _lbl += " (OOB)"
-                bus.add_finding(_lbl,"High",p["url"],"callback alindi",p["token"],
-                                exploited=True,confidence="kesin",how=p.get("how","OOB"),category="OOB")
+        resolved=[p for p in pend if bus.oob.got(p["token"])]
+        for p in resolved:
+            _lbl = p.get("label") or p["type"]
+            if "(OOB)" not in _lbl: _lbl += " (OOB)"
+            bus.add_finding(_lbl,"High",p["url"],"callback alindi",p["token"],
+                            exploited=True,confidence="kesin",how=p.get("how","OOB"),category="OOB")
+        bus.data["oob_pending"]=[p for p in pend if not bus.oob.got(p["token"])]
 
 class ChainAgent(Agent):
     name="ChainAgent"
@@ -1985,6 +2019,7 @@ class DB:
         self.conn.execute("CREATE TABLE IF NOT EXISTS findings(id INTEGER PRIMARY KEY, target TEXT, name TEXT, severity TEXT, url TEXT, exploited INTEGER, how TEXT, first_seen TEXT, last_seen TEXT, UNIQUE(target,name,url))")
         self.conn.execute("CREATE TABLE IF NOT EXISTS state(target TEXT PRIMARY KEY, data TEXT)")
         self.conn.commit()
+        _chmod_private(path)
     def known(self,target):
         with self.lock:
             cur=self.conn.execute("SELECT name,url FROM findings WHERE target=?",(target,)); return set((r[0],r[1]) for r in cur)
@@ -2150,6 +2185,7 @@ def report(bus,db):
         +(f"<h2>AI Triyaj</h2><p>{e(triage)}</p>" if triage else "")+shots+
         f"<table><tr><th>#</th><th>Bulgu</th><th>Seviye</th><th>Exp</th><th>URL</th><th>Nasil</th><th>Detay</th><th>Kanit</th><th>Kaynak</th></tr>{rows}</table></body></html>")
     sarif(bus,sf)
+    _chmod_private(md); _chmod_private(jf); _chmod_private(hf); _chmod_private(sf)
     if bus.webhook: notify(bus,risk,len(exp),cnt,len(newf))
     bus.log(f"\n{C.G}=== OZET: {bus.target} ==={C.W}")
     bus.log(f"  Bulgu:{len(bus.findings)} | Exploited:{len(exp)} | Yeni:{len(newf)} | Risk:{risk}/100 | Istek:{bus.req_count}")
@@ -2176,7 +2212,7 @@ def _state_dict(bus):
                     "lfi_hits":bus.data["lfi_hits"],"oob_pending":bus.data["oob_pending"],"shots":bus.data["shots"],
                     "subdomains":list(bus.data["subdomains"]),"open_ports":bus.data["open_ports"],
                     "tech":bus.data["tech"],"waf":bus.data["waf"],"soft404_len":bus.data["soft404_len"],
-                    "qtable":bus.data.get("qtable",{}),"stats":bus.data.get("stats",{})}}
+                    "qtable":bus.data.get("qtable",{}),"stats":bus.data.get("stats",{}),"cookies":_collect_cookies(bus)}}
 
 def do_scan(a,oob,db,target,qtable,browser=None):
     target=(target if re.match(r"^https?://",target) else "http://"+target).rstrip("/")
@@ -2195,7 +2231,11 @@ def do_scan(a,oob,db,target,qtable,browser=None):
         if st:
             bus.load_resume(st); bus.log("  [resume] onceki durum yuklendi")
             if getattr(a,"rediscover",False): bus.data["coverage"]["agents"]=set(); bus.log("  [resume] rediscover zorlandi")
-    http=Http(bus,a.timeout); bus.oracle=Oracle(http)
+    http=Http(bus,a.timeout); bus.http=http; bus.oracle=Oracle(http)
+    try:
+        for _c in (getattr(bus,"_pending_cookies",None) or []):
+            http._shared_cookies.set(_c.get("name"), _c.get("value"), domain=_c.get("domain",""), path=_c.get("path","/"))
+    except Exception: pass
     owned_browser=False
     if a.browser:
         if browser is not None: bus.browser=browser
