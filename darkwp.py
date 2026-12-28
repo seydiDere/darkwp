@@ -455,14 +455,14 @@ class Bus:
         if STOP_EVENT.is_set(): return True
         if self.deadline and time.time() > self.deadline: return True
         return False
-    def add_finding(self,name,sev,url="",detail="",evidence="",exploited=False,how="",category="",confidence=""):
+    def add_finding(self,name,sev,url="",detail="",evidence="",exploited=False,how="",category="",confidence="",verification=None):
         key=(name,url,detail,(evidence or "")[:100])
         with self._lock:
             if key in self._finding_keys: return None
             self._finding_keys.add(key)
             f={"name":name,"severity":sev,"url":url,"detail":detail,"evidence":(evidence or "")[:600],"exploited":exploited,
                "how":how,"category":category,"confidence":confidence,"remediation":remed(category),
-               "cvss":cvss_estimate(sev,exploited,confidence),"epss":None}
+               "cvss":cvss_estimate(sev,exploited,confidence),"epss":None,"agent":getattr(self,"current_agent",""),"verification":list(verification or [])}
             self.findings.append(f)
         col=SEV_COLOR.get(sev,C.W); mark="EXPLOITED" if exploited else sev.upper()
         self.log(f"  {col}[{mark}]{C.W} {name}"+(f" {C.CY}-> {url}{C.W}" if url else ""))
@@ -840,8 +840,12 @@ class ReconAgent(Agent):
         need={"strict-transport-security":("HSTS yok","Medium"),"content-security-policy":("CSP yok","Medium"),
               "x-frame-options":("X-Frame-Options yok","Medium"),"x-content-type-options":("X-Content-Type-Options yok","Low"),
               "referrer-policy":("Referrer-Policy yok","Low"),"permissions-policy":("Permissions-Policy yok","Low")}
-        for k,(msg,sev) in need.items():
-            if k not in r.headers: bus.add_finding(msg,sev,bus.target,"Eksik: "+k,category="Headers")
+        miss=[(k,msg,sev) for k,(msg,sev) in need.items() if k not in r.headers]
+        if miss:
+            _sev="Medium" if any(s=="Medium" for _,_,s in miss) else "Low"
+            bus.add_finding("Eksik Guvenlik Basliklari (%d adet)" % len(miss), _sev, bus.target,
+                            detail=", ".join(m for _,m,_ in miss), evidence=", ".join(k for k,_,_ in miss)[:300],
+                            how="Header kontrolu", category="Headers")
         cr=http.request(bus.target,headers={"Origin":"https://evil.com"})
         if cr:
             acao=cr.headers.get("access-control-allow-origin",""); acac=cr.headers.get("access-control-allow-credentials","").lower()
@@ -1906,6 +1910,7 @@ class Supervisor:
             if self.bus.deadline and time.time()>self.bus.deadline and a.name in ("CrawlAgent","FileAgent","ToolAgent","OpenAPIAgent","SubdomainAgent","TakeoverAgent","JSAnalyzerAgent","BrowserCrawlerAgent","FlowAgent","WPAgent"):
                 self.bus.log(f"  [~] sure butcesi doldu -> {a.name} atlandi"); continue
             self.bus.data["coverage"]["agents"].add(a.name)
+            self.bus.current_agent=a.name
             try: a.discover(self.bus,self.http)
             except Exception as e:
                 self.bus.log_error(a.name,e)
@@ -1929,6 +1934,7 @@ class Supervisor:
                 self.bus.log(f"  {C.Y}[!]{C.W} {c['type']} icin exploiter yok -> atlandi")
                 continue
             for agent in _agents:
+                self.bus.current_agent=agent.name
                 try:
                     if agent.exploit(c,self.bus,self.http): done=True; break
                 except Exception as e:
@@ -1942,6 +1948,7 @@ class Supervisor:
             if STOP_EVENT.is_set(): break
             if type(a).followup is Agent.followup: continue
             self.bus.data["coverage"]["agents"].add(a.name)
+            self.bus.current_agent=a.name
             try: a.followup(self.bus,self.http)
             except Exception as e: self.bus.log_error(a.name,e)
     def deep_escalation(self):
@@ -2055,6 +2062,16 @@ def llm_triage(bus):
 def report(bus,db):
     bus.log(C.BOLD+"\n[>] RAPOR"+C.W)
     if getattr(bus,"epss",False): enrich_epss(bus)
+    _mc=(getattr(bus,"min_confidence",None) or "").strip().lower()
+    if _mc or getattr(bus,"hide_info",False):
+        _order={"kesin":3,"olasi":2,"olası":2,"spekülatif":1,"spekulatif":1}
+        _need=_order.get(_mc,0) if _mc else 0
+        def _keep(f):
+            if getattr(bus,"hide_info",False) and f.get("severity")=="Info": return False
+            if _need and _order.get((f.get("confidence") or "").strip().lower(),0)<_need: return False
+            return True
+        bus.findings=[f for f in bus.findings if _keep(f)]
+        bus.log("  [filtre] min_confidence=%s hide_info=%s -> %d bulgu" % (_mc or "-", getattr(bus,"hide_info",False), len(bus.findings)))
     ts=datetime.datetime.now().strftime("%Y%m%d_%H%M%S")+"_"+str(os.getpid()); host=bus.host.replace(":","_")
     md=f"rapor_{host}_{ts}.md"; jf=f"rapor_{host}_{ts}.json"; hf=f"rapor_{host}_{ts}.html"; sf=f"rapor_{host}_{ts}.sarif"
     cnt={}
@@ -2121,7 +2138,8 @@ def report(bus,db):
         f"<td>{'✔' if f['exploited'] else '–'}</td><td style='font:11px monospace'>{e(f['url'])}</td>"
         f"<td style='font:11px monospace'>{e(f['how'] or '')}</td>"
         f"<td style='font:11px monospace'>{e(f.get('detail') or '')}</td>"
-        f"<td style='font:11px monospace'>{e((f.get('evidence') or '')[:200])}</td></tr>" for i,f in enumerate(ordered,1))
+        f"<td style='font:11px monospace'>{e((f.get('evidence') or '')[:200])}</td>"
+        f"<td style='font:11px monospace'>{e(f.get('agent') or '')}</td></tr>" for i,f in enumerate(ordered,1))
     with open(hf,"w",encoding="utf-8") as fh:
         fh.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>Pentest "+e(bus.target)+"</title>"
         "<style>body{font-family:sans-serif;margin:24px;background:#111;color:#eee}h1{color:#0ff}table{border-collapse:collapse;width:100%}"
@@ -2130,7 +2148,7 @@ def report(bus,db):
         f"<p>Risk: <b class='k'>{risk}/100</b> | WAF: {e(bus.data['waf'] or '-')} | Exploited: {len(exp)} | Yeni: {len(newf)} | Istek: {bus.req_count}</p>"
         f"<h2>NE YAPTIM</h2><ul>{''.join('<li>'+e(d)+'</li>' for d in did)}</ul>"
         +(f"<h2>AI Triyaj</h2><p>{e(triage)}</p>" if triage else "")+shots+
-        f"<table><tr><th>#</th><th>Bulgu</th><th>Seviye</th><th>Exp</th><th>URL</th><th>Nasil</th><th>Detay</th><th>Kanit</th></tr>{rows}</table></body></html>")
+        f"<table><tr><th>#</th><th>Bulgu</th><th>Seviye</th><th>Exp</th><th>URL</th><th>Nasil</th><th>Detay</th><th>Kanit</th><th>Kaynak</th></tr>{rows}</table></body></html>")
     sarif(bus,sf)
     if bus.webhook: notify(bus,risk,len(exp),cnt,len(newf))
     bus.log(f"\n{C.G}=== OZET: {bus.target} ==={C.W}")
@@ -2170,6 +2188,7 @@ def do_scan(a,oob,db,target,qtable,browser=None):
          "logpath":logpath,"max_requests":a.max_requests,"jitter":a.jitter,"proxy":a.proxy,"webhook":a.webhook,"oob":oob,
          "headers":hdrs,"qtable":qtable,"exclude":getattr(a,"exclude",None),"epss":getattr(a,"epss",False),"max_seconds":getattr(a,"max_seconds",0)}
     bus=Bus(cfg); load_stats(bus,"darkwp_bandit.json"); bus.old_keys=db.known(target)
+    bus.min_confidence=getattr(a,"min_confidence",None); bus.hide_info=getattr(a,"hide_info",False)
     if getattr(a,"resume",False):
         try: st=db.load_state(target)
         except Exception as e: bus.log_error("load_state",e); st=None
@@ -2264,6 +2283,8 @@ def main():
     ap.add_argument("--resume",action="store_true"); ap.add_argument("--rediscover",action="store_true"); ap.add_argument("--selftest",action="store_true")
     ap.add_argument("--interactsh",action="store_true"); ap.add_argument("--epss",action="store_true")
     ap.add_argument("--max-seconds",type=int,default=0)
+    ap.add_argument("--min-confidence",default=None)
+    ap.add_argument("--hide-info",action="store_true")
     ap.add_argument("--autoinstall",action="store_true"); ap.add_argument("--no-autoinstall",action="store_true")
     a=ap.parse_args()
     if a.autoinstall: AUTOINSTALL=True
