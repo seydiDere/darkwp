@@ -137,7 +137,7 @@ class BlindXSSAgent(Agent):
                 try:
                     bus.data["oob_pending"].append({"token":tok,"type":"xss","url":p["url"],
                                                     "how":"Blind XSS callback","label":"Blind XSS (OOB)"})
-                    dw.inject(http, p, param, pl)
+                    dw.inject(http, p, param, pl, allow_redirects=False)
                 except Exception:
                     pass
                 n += 1

@@ -1931,7 +1931,10 @@ class Supervisor:
             for agent in _agents:
                 try:
                     if agent.exploit(c,self.bus,self.http): done=True; break
-                except Exception as e: self.bus.log_error(agent.name,e)
+                except Exception as e:
+                    self.bus.log_error(agent.name,e)
+                    self.bus.log(f"  [DBG] {c['type']} exploit {agent.name} hata: {e}")
+
             self.bus.bump(c["type"],done); self.bus.qupdate(c["type"],1.0 if done else 0.0)
             if not done: self.bus.log(f"  {C.Y}[!]{C.W} {c['type']} @ {c.get('url')} sizilamadi -> sonraki")
     def followups(self):
@@ -2116,7 +2119,9 @@ def report(bus,db):
     shots="".join(f"<img src='{e(sh)}' style='max-width:100%;border:1px solid #333;margin:8px'>" for sh in bus.data["shots"])
     rows="".join(f"<tr><td>{i}</td><td>{e(f['name'])}</td><td style='color:{cmap.get(f['severity'],'#000')};font-weight:bold'>{e(f['severity'])}</td>"
         f"<td>{'✔' if f['exploited'] else '–'}</td><td style='font:11px monospace'>{e(f['url'])}</td>"
-        f"<td style='font:11px monospace'>{e(f['how'] or '')}</td></tr>" for i,f in enumerate(ordered,1))
+        f"<td style='font:11px monospace'>{e(f['how'] or '')}</td>"
+        f"<td style='font:11px monospace'>{e(f.get('detail') or '')}</td>"
+        f"<td style='font:11px monospace'>{e((f.get('evidence') or '')[:200])}</td></tr>" for i,f in enumerate(ordered,1))
     with open(hf,"w",encoding="utf-8") as fh:
         fh.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>Pentest "+e(bus.target)+"</title>"
         "<style>body{font-family:sans-serif;margin:24px;background:#111;color:#eee}h1{color:#0ff}table{border-collapse:collapse;width:100%}"
@@ -2125,7 +2130,7 @@ def report(bus,db):
         f"<p>Risk: <b class='k'>{risk}/100</b> | WAF: {e(bus.data['waf'] or '-')} | Exploited: {len(exp)} | Yeni: {len(newf)} | Istek: {bus.req_count}</p>"
         f"<h2>NE YAPTIM</h2><ul>{''.join('<li>'+e(d)+'</li>' for d in did)}</ul>"
         +(f"<h2>AI Triyaj</h2><p>{e(triage)}</p>" if triage else "")+shots+
-        f"<table><tr><th>#</th><th>Bulgu</th><th>Seviye</th><th>Exp</th><th>URL</th><th>Nasil</th></tr>{rows}</table></body></html>")
+        f"<table><tr><th>#</th><th>Bulgu</th><th>Seviye</th><th>Exp</th><th>URL</th><th>Nasil</th><th>Detay</th><th>Kanit</th></tr>{rows}</table></body></html>")
     sarif(bus,sf)
     if bus.webhook: notify(bus,risk,len(exp),cnt,len(newf))
     bus.log(f"\n{C.G}=== OZET: {bus.target} ==={C.W}")
