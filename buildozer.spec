@@ -7,7 +7,7 @@ source.include_exts = py,kv,png,jpg,jpeg,atlas,json,txt,md,html,css
 source.exclude_dirs = bin,.git,__pycache__,build,.buildozer
 source.exclude_patterns = v20part_*,v20_kod.txt,*.bak,*.bak2,*.bak3,*.bak4,*.sqlite3,rapor_*,darkwp_log_*.log,web_last.json,fix_*.py,repair_*.py,*.zip,*.apk,empty.txt
 version = 20.0
-requirements = python3,kivy,requests
+requirements = python3,kivy==2.3.0,requests
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET
