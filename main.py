@@ -124,6 +124,10 @@ class Root(BoxLayout):
         self.maxpoints = fld("max_points", 20); self.skip = fld("Skip", "browser,tool")
         self.add_widget(g)
 
+        self.add_widget(Label(text="Proxy (virgulle: http://ip:port,...)", size_hint_y=None, height=dp(18), font_size=sp(11)))
+        self.proxy = TextInput(text="", multiline=False, size_hint_y=None, height=dp(38), font_size=sp(12))
+        self.add_widget(self.proxy)
+
         hb = BoxLayout(size_hint_y=None, height=dp(46), spacing=dp(8))
         self.btn_start = Button(text="Taramayi Baslat", font_size=sp(15), background_color=(0.0, 0.6, 0.55, 1))
         self.btn_start.bind(on_release=self.on_start)
@@ -166,7 +170,7 @@ class Root(BoxLayout):
             if s.get("url"): self.url.text = s["url"]
             for k, w in (("threads", self.threads), ("maxreq", self.maxreq), ("maxsec", self.maxsec),
                          ("timeout", self.timeout), ("depth", self.depth), ("maxpages", self.maxpages),
-                         ("maxpoints", self.maxpoints), ("skip", self.skip)):
+                         ("maxpoints", self.maxpoints), ("skip", self.skip), ("proxy", self.proxy)):
                 if k in s: w.text = str(s[k])
         except Exception: pass
 
@@ -174,7 +178,7 @@ class Root(BoxLayout):
         save_settings({
             "url": self.url.text, "threads": self.threads.text, "maxreq": self.maxreq.text,
             "maxsec": self.maxsec.text, "timeout": self.timeout.text, "depth": self.depth.text,
-            "maxpages": self.maxpages.text, "maxpoints": self.maxpoints.text, "skip": self.skip.text,
+            "maxpages": self.maxpages.text, "maxpoints": self.maxpoints.text, "skip": self.skip.text, "proxy": self.proxy.text,
         })
 
     def on_start(self, *a):
@@ -193,7 +197,7 @@ class Root(BoxLayout):
                "max_points": int(self.maxpoints.text or 20),
                "max_requests": int(self.maxreq.text or 1500),
                "max_seconds": int(self.maxsec.text or 600),
-               "jitter": 0, "proxy": None, "webhook": None, "exclude": None,
+               "jitter": 0, "proxy": None, "proxy_list": (self.proxy.text or "").strip() or None, "webhook": None, "exclude": None,
                "epss": False, "skip": (self.skip.text or "browser,tool"),
                "resume": False, "rediscover": False, "browser": False,
                "watch": 0, "autoinstall": False, "no_autoinstall": True}
