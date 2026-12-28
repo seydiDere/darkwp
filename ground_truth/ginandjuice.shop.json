@@ -1,0 +1,7 @@
+{
+  "target": "https://ginandjuice.shop",
+  "expected": [
+    {"name": "SQL Injection", "match": ["sqli", "sql injection"]},
+    {"name": "XSS", "match": ["xss"]}
+  ]
+}

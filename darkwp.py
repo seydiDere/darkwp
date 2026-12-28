@@ -569,6 +569,22 @@ class Oracle:
         if not ts: self.cache[key]=0.8; return 0.8
         ts.sort(); med=max(ts[len(ts)//2],0.05); self.cache[key]=med; return med
 
+class ProxyPool:
+    def __init__(self, proxies):
+        self.proxies = [p for p in proxies if p]
+        self.i = 0
+        self._lock = threading.Lock()
+    def next(self):
+        with self._lock:
+            if not self.proxies: return None
+            p = self.proxies[self.i % len(self.proxies)]
+            self.i += 1
+            return p
+    def mark_bad(self):
+        with self._lock:
+            self.i += 1
+
+
 class Http:
     def __init__(self,bus,timeout):
         self.bus=bus; self.timeout=timeout; self.use_urllib=False; self._fail=0
@@ -628,7 +644,7 @@ class Http:
             for attempt in range(3):
                 try:
                     s=(requests.Session() if anon else self._sess())
-                    r=s.request(method,url,params=params,data=data,headers=hdrs,timeout=timeout,verify=False,allow_redirects=allow_redirects,proxies=self.proxies,files=files)
+                    r=s.request(method,url,params=params,data=data,headers=hdrs,timeout=timeout,verify=False,allow_redirects=allow_redirects,proxies=self._pick_proxies(),files=files)
                     self._fail=0
                     try:
                         if r.cookies and self._shared_cookies is not None and not anon:
@@ -643,6 +659,7 @@ class Http:
                             self.bus.min_interval=_mi
                             self.bus._throttle=min(2.0,self.bus._throttle+0.5)
                             _cd=2.0 if r.status_code==429 else 5.0
+                            self._rotate_proxy()
                             self.bus._cool_until=max(getattr(self.bus,"_cool_until",0.0), time.time()+_cd)
                             if not getattr(self.bus,"_adapt_warned",False):
                                 self.bus._adapt_warned=True
@@ -673,6 +690,11 @@ class Http:
                                 _mi=min(3.0,max(0.8,getattr(self.bus,"min_interval",0.0)*1.5))
                                 self.bus.min_interval=_mi
                                 self.bus._cool_until=time.time()+5
+                                self._rotate_proxy()
+                                if not getattr(self.bus, "_ban_warned", False):
+                                    self.bus._ban_warned = True
+                                    try: self.bus.log("  [ban?] baglanti tekrar kesiliyor -> IP degistirin (ucak modu/proxy)")
+                                    except Exception: pass
                                 if not getattr(self.bus,"_adapt_warned2",False):
                                     self.bus._adapt_warned2=True
                                     try: self.bus.log("  [adapt] ardisik hata -> yavasliyor (min_interval=%.2fs)"%_mi)
@@ -681,6 +703,25 @@ class Http:
                     self.bus.log_error("requests",e)
                     return self._urllib(url,method,params,data,hdrs,allow_redirects,timeout)
         return self._urllib(url,method,params,data,hdrs,allow_redirects,timeout)
+    def _pick_proxies(self):
+        try:
+            pool = getattr(self.bus, "proxy_pool", None)
+            if pool is not None:
+                p = pool.next()
+                if p:
+                    return {"http": p, "https": p} if isinstance(p, str) else p
+        except Exception:
+            pass
+        return self.proxies
+
+    def _rotate_proxy(self):
+        try:
+            pool = getattr(self.bus, "proxy_pool", None)
+            if pool is not None and hasattr(pool, "mark_bad"):
+                pool.mark_bad()
+        except Exception:
+            pass
+
     def _urllib(self,url,method="GET",params=None,data=None,headers=None,allow_redirects=True,timeout=None):
         timeout=timeout or self.timeout
         if params:
@@ -693,7 +734,8 @@ class Http:
         req=urllib.request.Request(url,data=body,headers=hdr,method=method)
         ctx=ssl.create_default_context(); ctx.check_hostname=False; ctx.verify_mode=ssl.CERT_NONE
         handlers=[]
-        if self.proxies: handlers.append(urllib.request.ProxyHandler(self.proxies))
+        _px=self._pick_proxies()
+        if _px: handlers.append(urllib.request.ProxyHandler(_px))
         if not allow_redirects: handlers.append(_NoRedirect)
         handlers.append(urllib.request.HTTPSHandler(context=ctx))
         opener=urllib.request.build_opener(*handlers)
@@ -2298,6 +2340,16 @@ def do_scan(a,oob,db,target,qtable,browser=None):
     bus=Bus(cfg); load_stats(bus,"darkwp_bandit.json"); bus.old_keys=db.known(target)
     bus.min_confidence=getattr(a,"min_confidence",None); bus.hide_info=getattr(a,"hide_info",False)
     bus.goal=getattr(a,"goal",None); bus.profile_path=getattr(a,"profile",None); bus.stop_on_goal=bool(getattr(a,"stop_on_goal",False) or getattr(a,"goal",None))
+    try:
+        if getattr(a, "proxy_list", None):
+            _pl = [x.strip() for x in str(a.proxy_list).split(",") if x.strip()]
+            if len(_pl) == 1 and os.path.exists(_pl[0]):
+                _pl = [x.strip() for x in open(_pl[0], encoding="utf-8") if x.strip() and not x.startswith("#")]
+            if _pl: bus.proxy_pool = ProxyPool(_pl)
+        if getattr(a, "tor", False):
+            bus.proxy_pool = ProxyPool(["socks5h://127.0.0.1:9050"])
+    except Exception:
+        pass
     try: bus.min_interval=float(getattr(a,"min_interval",None) or getattr(bus,"min_interval",0) or 0.03)
     except Exception: pass
     if getattr(a,"resume",False):
@@ -2406,6 +2458,8 @@ def main():
     ap.add_argument("--min-confidence",default=None)
     ap.add_argument("--hide-info",action="store_true")
     ap.add_argument("--min-interval",type=float,default=None)
+    ap.add_argument("--proxy-list",default=None)
+    ap.add_argument("--tor",action="store_true")
     ap.add_argument("--stop-on-goal",action="store_true")
     ap.add_argument("--goal",default=None)
     ap.add_argument("--profile",default=None)

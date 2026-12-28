@@ -1,0 +1,7 @@
+{
+  "target": "http://testphp.vulnweb.com",
+  "expected": [
+    {"name": "SQL Injection", "match": ["sqli", "sql injection"]},
+    {"name": "XSS", "match": ["xss"]}
+  ]
+}

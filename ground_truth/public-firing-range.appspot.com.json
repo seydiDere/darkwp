@@ -1,0 +1,8 @@
+{
+  "target": "https://public-firing-range.appspot.com",
+  "expected": [
+    {"name": "Reflected XSS", "match": ["xss"]},
+    {"name": "Open Redirect", "match": ["redirect"]},
+    {"name": "SQL Injection", "match": ["sqli", "sql injection"]}
+  ]
+}

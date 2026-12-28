@@ -1,0 +1,8 @@
+{
+  "target": "http://demo.testfire.net",
+  "expected": [
+    {"name": "SQL Injection", "match": ["sqli", "sql injection"]},
+    {"name": "XSS", "match": ["xss"]},
+    {"name": "Default/weak auth", "match": ["auth", "default", "login"]}
+  ]
+}
