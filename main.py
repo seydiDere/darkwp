@@ -331,7 +331,7 @@ class Root(BoxLayout):
         c.add_widget(hr)
         self.sv = ScrollView(size_hint=(1, 1), do_scroll_x=False)
         self.feed = Label(text="", font_size=11, color=TEXT, size_hint=(None, None),
-                          halign="left", valign="top", markup=True, padding=(4, 4))
+                          halign="left", valign="top", markup=True)
         self.feed.width = Window.width - 40
         self.feed.text_size = (self.feed.width, None)
         self.feed.bind(texture_size=self._feed_resize)
@@ -442,7 +442,7 @@ class Root(BoxLayout):
         if STATE["running"]:
             el = int(time.time() - STATE.get("start_ts", 0)); m, s = divmod(el, 60)
             el_str = f" · {m:02d}:{s:02d}"
-        self.lbl_phase.text = f"[b]{ph.upper()}[/b]{el_str}"
+        self.lbl_phase.text = f"{ph.upper()}{el_str}"
         if STATE["agent_total"]:
             self.lbl_agent.text = f"{STATE['agent_idx']}/{STATE['agent_total']} {STATE['agent'] or ''}"
         else: self.lbl_agent.text = ""
@@ -468,10 +468,31 @@ class Root(BoxLayout):
             self.feed.text = "\n".join(lines)
             if self._auto_scroll: self.sv.scroll_y = 0
 
+def _error_view(msg):
+    from kivy.uix.scrollview import ScrollView
+    from kivy.uix.label import Label
+    lb = Label(text=str(msg), font_size=11, halign="left", valign="top",
+               text_size=(Window.width - 20, None), size_hint=(None, None))
+    lb.bind(texture_size=lambda i, ts: setattr(i, "height", ts[1]))
+    sv = ScrollView(size_hint=(1, 1))
+    sv.add_widget(lb)
+    return sv
+
+
 class DarkWPApp(App):
     def build(self):
         self.title = "DarkWP v21"
-        return Root()
+        try:
+            return Root()
+        except Exception:
+            import traceback
+            err = traceback.format_exc()
+            try:
+                with open(os.path.join(BASE, "dwp_crash.log"), "a", encoding="utf-8") as f:
+                    f.write(err + "\n")
+            except Exception:
+                pass
+            return _error_view("DARKWP BASLATMA HATASI:\n\n" + err)
 
 if __name__ == "__main__":
     try:
