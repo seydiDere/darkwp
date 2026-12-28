@@ -26,10 +26,10 @@ class Log4ShellAgent(Agent):
         try:
             bus.data["oob_pending"].append({"token":tok,"type":"log4j","url":bus.target,
                                             "how":"Log4Shell OOB","label":"Log4Shell (OOB)"})
-            http.request(bus.target, headers={"User-Agent":pl,"X-Forwarded-For":pl,"Referer":pl})
+            http.request(bus.target, headers={"User-Agent":pl,"X-Forwarded-For":pl,"Referer":pl}, allow_redirects=False)
             for p in bus.points[:5]:
                 for param in list((p.get("data") or {}).keys())[:1]:
-                    dw.inject(http, p, param, pl)
+                    dw.inject(http, p, param, pl, allow_redirects=False)
         except Exception:
             pass
 

@@ -158,7 +158,7 @@ class XXEOOBAgent(Agent):
             try:
                 bus.data["oob_pending"].append({"token":tok,"type":"xxe","url":url,
                                                 "how":"XXE OOB callback","label":"XXE (OOB)"})
-                http.request(url, "POST", data=pl, headers={"Content-Type":"application/xml"})
+                http.request(url, "POST", data=pl, headers={"Content-Type":"application/xml"}, allow_redirects=False)
             except Exception:
                 pass
 
