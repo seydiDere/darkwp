@@ -32,6 +32,13 @@ jobs:
           fi
           echo "GRADLE_HOME=$HOME/gradle-8.10.2" >> $GITHUB_ENV
           echo "$HOME/gradle-8.10.2/bin" >> $GITHUB_PATH
+      - name: Cache buildozer
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
       - name: Android SDK hazirla (build-tools 34.0.0)
         run: |
           SDK="$HOME/.buildozer/android/platform/android-sdk"
