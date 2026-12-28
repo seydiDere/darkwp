@@ -2259,6 +2259,7 @@ def do_scan(a,oob,db,target,qtable,browser=None):
          "headers":hdrs,"qtable":qtable,"exclude":getattr(a,"exclude",None),"epss":getattr(a,"epss",False),"max_seconds":getattr(a,"max_seconds",0)}
     bus=Bus(cfg); load_stats(bus,"darkwp_bandit.json"); bus.old_keys=db.known(target)
     bus.min_confidence=getattr(a,"min_confidence",None); bus.hide_info=getattr(a,"hide_info",False)
+    bus.goal=getattr(a,"goal",None); bus.profile_path=getattr(a,"profile",None)
     if getattr(a,"resume",False):
         try: st=db.load_state(target)
         except Exception as e: bus.log_error("load_state",e); st=None
@@ -2359,6 +2360,8 @@ def main():
     ap.add_argument("--max-seconds",type=int,default=0)
     ap.add_argument("--min-confidence",default=None)
     ap.add_argument("--hide-info",action="store_true")
+    ap.add_argument("--goal",default=None)
+    ap.add_argument("--profile",default=None)
     ap.add_argument("--autoinstall",action="store_true"); ap.add_argument("--no-autoinstall",action="store_true")
     a=ap.parse_args()
     if a.autoinstall: AUTOINSTALL=True
