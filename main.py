@@ -11,7 +11,13 @@ try: os.chdir(BASE)
 except Exception: pass
 if BASE not in sys.path: sys.path.insert(0, BASE)
 
-import darkwp as dw
+INIT_ERR = None
+try:
+    import darkwp as dw
+except Exception:
+    import traceback as _tb
+    INIT_ERR = _tb.format_exc()
+    dw = None
 try: dw.AUTOINSTALL = False
 except Exception: pass
 
@@ -482,6 +488,8 @@ def _error_view(msg):
 class DarkWPApp(App):
     def build(self):
         self.title = "DarkWP v21"
+        if INIT_ERR:
+            return _error_view("DARKWP IMPORT HATASI:\n\n" + INIT_ERR)
         try:
             return Root()
         except Exception:
