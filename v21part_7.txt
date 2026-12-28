@@ -1,0 +1,95 @@
+                except Exception: pass
+
+    def _wc_and_users(self, bus, http, base, wp):
+        for ep, nm in (("/wp-json/wc/v3/orders?per_page=20", "WooCommerce siparis"),
+                       ("/wp-json/wc/v3/customers?per_page=20", "WooCommerce musteri"),
+                       ("/wp-json/wc/store/v1/cart", "WooCommerce sepet")):
+            try:
+                r = http.request(base + ep, timeout=12)
+                d = _j(r)
+                if isinstance(d, list) and d:
+                    bus.add_finding(nm + " verisi acik", "High", base + ep,
+                        detail="n=%d" % len(d), evidence=str(d[:1])[:300],
+                        exploited=True, confidence="kesin", category="WP")
+            except Exception: pass
+
+    def _admin_harvest(self, bus, http, base, wp):
+        if not bus.data.get("authenticated"): return
+        try:
+            r = http.request(base + "/wp-json/wp/v2/users?context=edit&per_page=100", timeout=12)
+            d = _j(r)
+            if isinstance(d, list) and d:
+                emails = [x.get("email") for x in d if isinstance(x, dict) and x.get("email")]
+                if emails:
+                    bus.add_finding("WP kullanici e-postalari (auth)", "High",
+                        base + "/wp-json/wp/v2/users?context=edit", "emails=%d" % len(emails),
+                        ", ".join(emails[:10]), exploited=True, confidence="kesin", category="WP")
+        except Exception: pass
+
+
+class SensitiveDataAgent(Agent):
+    name = "SensitiveDataAgent"
+    CC = re.compile(r'\b(?:\d[ -]?){13,19}\b')
+    IBAN = re.compile(r'\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b')
+    TCKN = re.compile(r'\b[1-9]\d{10}\b')
+    EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+    AWS = re.compile(r'\bAKIA[0-9A-Z]{16}\b')
+    JWT = re.compile(r'\beyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b')
+
+    def _luhn(self, s):
+        d = [int(c) for c in re.sub(r'\D', '', s)]
+        if len(d) < 13 or len(d) > 19: return False
+        tot = 0
+        for i, x in enumerate(d[::-1]):
+            if i % 2 == 1:
+                x *= 2
+                if x > 9: x -= 9
+            tot += x
+        return tot % 10 == 0
+
+    def _scan(self, bus, url, text):
+        if not text: return
+        S = bus.data.setdefault("sensitive", {})
+        def add(k, vals):
+            S.setdefault(k, [])
+            for v in vals:
+                if v not in S[k] and len(S[k]) < 50: S[k].append(v)
+        try: add("credit_card", [m.group(0) for m in self.CC.finditer(text) if self._luhn(m.group(0))])
+        except Exception: pass
+        try: add("iban", [m.group(0) for m in self.IBAN.finditer(text) if len(m.group(0)) >= 15])
+        except Exception: pass
+        try: add("tckn", [m.group(0) for m in self.TCKN.finditer(text)])
+        except Exception: pass
+        try: add("email", [m.group(0) for m in self.EMAIL.finditer(text)])
+        except Exception: pass
+        try: add("aws_key", [m.group(0) for m in self.AWS.finditer(text)])
+        except Exception: pass
+        try: add("jwt", [m.group(0) for m in self.JWT.finditer(text)])
+        except Exception: pass
+
+    def followup(self, bus, http):
+        if bus.data.get("_sdata"): return
+        bus.data["_sdata"] = True
+        bus.log("\n[A62] SensitiveDataAgent")
+        # bulgulardan
+        for f in bus.findings:
+            self._scan(bus, f.get("url", ""), (f.get("detail") or "") + " " + (f.get("evidence") or ""))
+        # ilk 20 linki tara
+        links = list(bus.links)[:20] if getattr(bus, "links", None) else []
+        for u in links:
+            if getattr(bus, "stopping", None) and bus.stopping(): break
+            try:
+                r = http.request(u, timeout=12)
+                if r and r.text: self._scan(bus, u, r.text[:200000])
+            except Exception: pass
+        S = bus.data.get("sensitive", {})
+        maps = {"credit_card": ("Kredi karti", "High"), "iban": ("IBAN", "Medium"), "tckn": ("TCKN", "Medium"),
+                "email": ("Email", "Low"), "aws_key": ("AWS Key", "High"), "jwt": ("JWT", "Medium")}
+        for k, vals in S.items():
+            if not vals: continue
+            t, sev = maps.get(k, (k, "Info"))
+            sample = ", ".join(str(x)[:80] for x in vals[:5])
+            bus.add_finding("Hassas veri: %s" % t, sev, getattr(bus, "target", ""), "adet=%d" % len(vals),
+                            sample[:400], exploited=True, confidence="kesin", how="regex tarama",
+                            category="Sensitive")
+

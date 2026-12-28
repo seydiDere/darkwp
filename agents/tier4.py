@@ -9,6 +9,8 @@ Agent = dw.Agent
 
 def _add_link(bus, u):
     try:
+        if hasattr(bus, "in_scope") and not bus.in_scope(u): return False
+        if hasattr(bus, "add_link"): return bus.add_link(u)
         ls = bus.links
         if u in ls: return False
         if hasattr(ls, "add"): ls.add(u)
@@ -27,7 +29,7 @@ class WaybackAgent(Agent):
         urls = []
         # --- Wayback Machine CDX ---
         try:
-            r = http.request("http://web.archive.org/cdx/search/cdx?url=%s/*&output=json&collapse=urlkey&fl=original&limit=400" % host, timeout=25)
+            r = http.request("http://web.archive.org/cdx/search/cdx?url=%s/*&output=json&collapse=urlkey&fl=original&limit=400" % host, timeout=25, anon=True)
             if r and r.status_code == 200 and r.text:
                 try: data = json.loads(r.text)
                 except Exception: data = None
@@ -40,7 +42,7 @@ class WaybackAgent(Agent):
             except Exception: pass
         # --- CommonCrawl ---
         try:
-            r = http.request("https://index.commoncrawl.org/CC-MAIN-2024-10-index?url=%s/*&output=json&limit=200" % host, timeout=25)
+            r = http.request("https://index.commoncrawl.org/CC-MAIN-2024-10-index?url=%s/*&output=json&limit=200" % host, timeout=25, anon=True)
             if r and r.status_code == 200 and r.text:
                 for line in r.text.splitlines():
                     try:
@@ -59,13 +61,20 @@ class WaybackAgent(Agent):
                 if not sp.scheme: u = "http://" + u; sp = urlsplit(u)
                 if sp.scheme not in ("http", "https"): continue
                 h = sp.netloc.split("@")[-1].split(":")[0]
-                if host not in h and not h.endswith("." + host): continue
+                if h.lower() != host.lower() and not h.lower().endswith("." + host.lower()): continue
                 if u in seen: continue
                 seen.add(u)
                 if _add_link(bus, u): added += 1
                 if added >= 200: break
             except Exception: pass
         bus.log("  [wayback] %d yeni URL eklendi" % added)
+        for u in seen:
+            try:
+                sp=urlsplit(u)
+                if sp.query:
+                    _d=dict(parse_qsl(sp.query, keep_blank_values=True))
+                    if _d: bus.add_point(urlunsplit((sp.scheme,sp.netloc,sp.path,"","")),"GET",_d)
+            except Exception: pass
 
 
 class SourceMapAgent(Agent):
@@ -84,7 +93,7 @@ class SourceMapAgent(Agent):
                 m = re.search(r"//[#@]\s*sourceMappingURL=([^\s'\"<>]+)", r.text)
                 if not m: continue
                 mu = urljoin(u, m.group(1))
-                rm = http.request(mu, timeout=15)
+                rm = http.request(mu, timeout=15, anon=(urlsplit(mu).netloc != bus.host))
                 if rm and rm.status_code == 200 and rm.text and '"sources"' in rm.text:
                     bus.add_finding("JS source map acik", "Low", mu,
                                     detail="sourceMappingURL=" + m.group(1),

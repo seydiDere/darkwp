@@ -4,6 +4,13 @@ dw = sys.modules.get("darkwp") or sys.modules.get("__main__")
 Agent = dw.Agent
 
 
+def _find_agent(bus, name):
+    for a in getattr(bus, "_supervisor_agents", []):
+        if getattr(a, "name", "") == name:
+            return type(a)
+    return getattr(dw, name, None)
+
+
 class AuthCrawlAgent(Agent):
     name = "AuthCrawlAgent"
     def followup(self, bus, http):
@@ -14,10 +21,9 @@ class AuthCrawlAgent(Agent):
         before = len(bus.links)
         for clsname in ("CrawlAgent", "JSAnalyzerAgent", "OpenAPIAgent", "ParamMinerAgent"):
             if bus.stopping(): break
-            cls = getattr(dw, clsname, None)
+            cls = _find_agent(bus, clsname)
             if cls is None: continue
-            try:
-                cls().discover(bus, http)
+            try: cls().discover(bus, http)
             except Exception as e:
                 try: bus.log_error("authcrawl:" + clsname, e)
                 except Exception: pass

@@ -12,6 +12,10 @@ class SQLiChainAgent(Agent):
             if getattr(bus, "stopping", None) and bus.stopping(): break
             cat = (f.get("category") or "").lower()
             if "sql" not in cat: continue
+            _tech = (f.get("tech") or "").lower()
+            if _tech and _tech != "mysql":
+                bus.log("  [sqli-chain] %s icin MySQL payloadlari atlandi" % _tech)
+                continue
             if f.get("data_extracted"): continue
             url = f.get("url")
             txt = (f.get("detail") or "") + " " + (f.get("evidence") or "")

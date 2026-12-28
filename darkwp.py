@@ -596,11 +596,28 @@ class Http:
         with self.bus._lock:
             nojit = getattr(self.bus,"_nojitter",0)
             throttle = self.bus._throttle
+            cool = getattr(self.bus,"_cool_until",0.0)
+            mi = getattr(self.bus,"min_interval",0.0)
+            _now = time.time()
+            _nxt = getattr(self.bus,"_next_req_at",0.0)
+            wait_mi = 0.0
+            if mi and not nojit:
+                if _now < _nxt: wait_mi = _nxt - _now
+                self.bus._next_req_at = max(_now, _nxt) + mi
+        if cool and not nojit:
+            _w = cool - time.time()
+            if _w > 0: time.sleep(min(_w, 15))
         if self.bus.jitter and not nojit: time.sleep(random.uniform(0,self.bus.jitter))
         if throttle>0: time.sleep(random.uniform(0,throttle))
+        if wait_mi > 0: time.sleep(wait_mi)
         hdrs={"User-Agent":random.choice(UAS)}
-        if self.bus.custom_headers: hdrs.update(self.bus.custom_headers)
+        if (not anon) and self.bus.custom_headers: hdrs.update(self.bus.custom_headers)
         if headers: hdrs.update(headers)
+        try:
+            if "Accept" not in hdrs: hdrs["Accept"]=random.choice(["text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8","application/json, text/plain, */*","*/*"])
+            if "Accept-Language" not in hdrs: hdrs["Accept-Language"]=random.choice(["tr-TR,tr;q=0.9,en;q=0.8","en-US,en;q=0.9","tr,en;q=0.8"])
+            if "Connection" not in hdrs: hdrs["Connection"]="keep-alive"
+        except Exception: pass
         timeout=timeout or self.timeout
         if not self.use_urllib:
             for attempt in range(3):
@@ -612,20 +629,50 @@ class Http:
                         if r.cookies and self._shared_cookies is not None and not anon:
                             with self._cookie_lock: self._shared_cookies.update(r.cookies)
                     except Exception: pass
-                    if r.status_code==429:
-                        self.bus._throttle=min(2.0,self.bus._throttle+0.5)
+                    _body=(r.text or "")[:4000].lower()
+                    _waf=any(k in _body for k in ("cloudflare","captcha","attention required","access denied","just a moment","too many requests","rate limit","blocked","checking your browser"))
+                    if r.status_code==429 or (r.status_code in (403,503) and _waf):
+                        with self.bus._lock:
+                            _mi=getattr(self.bus,"min_interval",0.0)
+                            _mi=min(3.0, max(0.5, _mi*1.6 if _mi else 0.5))
+                            self.bus.min_interval=_mi
+                            self.bus._throttle=min(2.0,self.bus._throttle+0.5)
+                            _cd=2.0 if r.status_code==429 else 5.0
+                            self.bus._cool_until=max(getattr(self.bus,"_cool_until",0.0), time.time()+_cd)
+                            if not getattr(self.bus,"_adapt_warned",False):
+                                self.bus._adapt_warned=True
+                                try: self.bus.log("  [adapt] rate-limit/WAF algilandi -> yavasliyor (min_interval=%.2fs)"%_mi)
+                                except Exception: pass
                         if attempt<2:
                             ra=r.headers.get("Retry-After")
                             try: wait=float(ra)
-                            except Exception: wait=2*(attempt+1)
-                            time.sleep(min(wait,10)); continue
+                            except Exception: wait=max(_cd,2*(attempt+1))
+                            time.sleep(min(wait,15)); continue
                     else:
-                        self.bus._throttle=max(0.0,self.bus._throttle*0.98)
+                        with self.bus._lock:
+                            self.bus._throttle=max(0.0,self.bus._throttle*0.98)
+                            if getattr(self.bus,"min_interval",0.0)>0:
+                                self.bus.min_interval=max(0.0,self.bus.min_interval*0.98)
+                            self.bus._err_streak=0
                     return Resp(r.status_code,r.text,{k.lower():v for k,v in r.headers.items()},r.url,list(r.cookies))
                 except Exception as e:
                     with self.bus._req_lock:
                         self._fail+=1
                         if self._fail>=3: self.use_urllib=True
+                    try:
+                        with self.bus._lock:
+                            _es=getattr(self.bus,"_err_streak",0)+1
+                            self.bus._err_streak=_es
+                            if _es>=3:
+                                self.bus._err_streak=0
+                                _mi=min(3.0,max(0.8,getattr(self.bus,"min_interval",0.0)*1.5))
+                                self.bus.min_interval=_mi
+                                self.bus._cool_until=time.time()+5
+                                if not getattr(self.bus,"_adapt_warned2",False):
+                                    self.bus._adapt_warned2=True
+                                    try: self.bus.log("  [adapt] ardisik hata -> yavasliyor (min_interval=%.2fs)"%_mi)
+                                    except Exception: pass
+                    except Exception: pass
                     self.bus.log_error("requests",e)
                     return self._urllib(url,method,params,data,hdrs,allow_redirects,timeout)
         return self._urllib(url,method,params,data,hdrs,allow_redirects,timeout)
@@ -800,8 +847,7 @@ class ReconAgent(Agent):
                     s.sendall(b"\x00\x00\x00\x45\xffSMBr" + b"\x00"*59)
                     d=s.recv(64); return p if (b"SMB" in d or d.startswith(b"\x00\x00\x00")) else None
                 return None
-            except Exception:
-                return None
+            except Exception: return None
             finally:
                 try: s.close()
                 except Exception: pass
@@ -813,22 +859,7 @@ class ReconAgent(Agent):
         if op: bus.log(f"  Acik portlar: {C.G}{', '.join(map(str,sorted(op)))}{C.W}")
         risky=[p for p in op if p in (3306,5432,6379,27017,9200,3389,5900,445)]
         if risky: bus.add_finding("Hassas portlar acik","Medium",bus.target,", ".join(f"{p}({PORTS[p]})" for p in sorted(risky)),category="Ports")
-        def chk(p):
-            if bus.jitter and not getattr(bus,"_nojitter",0): time.sleep(random.uniform(0,bus.jitter))
-            s=socket.socket(); s.settimeout(1.0)
-            try:
-                if s.connect_ex((bus.domain,p))==0: return p
-            except Exception: pass
-            finally: s.close()
-            return None
-        op=[]
-        with ThreadPoolExecutor(max_workers=min(max(4,bus.threads),20)) as ex:
-            for res in ex.map(chk,PORTS.keys()):
-                if res: op.append(res)
-        bus.data["open_ports"]=op
-        if op: bus.log(f"  Acik portlar: {C.G}{', '.join(map(str,sorted(op)))}{C.W}")
-        risky=[p for p in op if p in (3306,5432,6379,27017,9200,3389,5900,445)]
-        if risky: bus.add_finding("Hassas portlar acik","Medium",bus.target,", ".join(f"{p}({PORTS[p]})" for p in sorted(risky)),category="Ports")
+
     def subs(self,bus,http=None):
         subs=set()
         try:
@@ -1765,6 +1796,7 @@ class AuthAgent(Agent):
         return False
     def followup(self,bus,http):
         if not bus.login_forms: return
+        if bus.data.get("authenticated"): return
         shared=[]
         for c in bus.data.get("creds",[]):
             raw=c.get("raw",{})
@@ -2131,6 +2163,7 @@ def llm_triage(bus):
 def report(bus,db):
     bus.log(C.BOLD+"\n[>] RAPOR"+C.W)
     if getattr(bus,"epss",False): enrich_epss(bus)
+    bus._findings_all=list(bus.findings)
     _mc=(getattr(bus,"min_confidence",None) or "").strip().lower()
     if _mc or getattr(bus,"hide_info",False):
         _order={"kesin":3,"olasi":2,"olası":2,"spekülatif":1,"spekulatif":1}
@@ -2164,7 +2197,7 @@ def report(bus,db):
          f"Acik portlar: {', '.join(map(str,bus.data['open_ports'])) or '-'} | Alt alan: {len(bus.data['subdomains'])}.",
          f"Derin tur: {'EVET' if bus.deep_ran else 'Hayir'} | Sonuc: {len(bus.findings)} bulgu, {len(exp)} sizma, {len(newf)} YENI."]
     triage=llm_triage(bus)
-    try: db.upsert(bus.target,bus.findings)
+    try: db.upsert(bus.target, getattr(bus,"_findings_all",bus.findings))
     except Exception as e: bus.log_error("db_upsert",e)
     with open(md,"w",encoding="utf-8") as fh:
         fh.write(f"# Pentest Raporu — {bus.target}\n\n- Tarih: {datetime.datetime.now()}\n- **Risk Skoru: {risk}/100**\n\n## NE YAPTIM\n\n")
@@ -2246,7 +2279,7 @@ def _state_dict(bus):
                     "lfi_hits":bus.data["lfi_hits"],"oob_pending":bus.data["oob_pending"],"shots":bus.data["shots"],
                     "subdomains":list(bus.data["subdomains"]),"open_ports":bus.data["open_ports"],
                     "tech":bus.data["tech"],"waf":bus.data["waf"],"soft404_len":bus.data["soft404_len"],
-                    "qtable":bus.data.get("qtable",{}),"stats":bus.data.get("stats",{}),"cookies":_collect_cookies(bus)}}
+                    "qtable":bus.data.get("qtable",{}),"stats":bus.data.get("stats",{}),"sensitive":bus.data.get("sensitive",{}),"cookies":_collect_cookies(bus)}}
 
 def do_scan(a,oob,db,target,qtable,browser=None):
     target=(target if re.match(r"^https?://",target) else "http://"+target).rstrip("/")
@@ -2260,6 +2293,8 @@ def do_scan(a,oob,db,target,qtable,browser=None):
     bus=Bus(cfg); load_stats(bus,"darkwp_bandit.json"); bus.old_keys=db.known(target)
     bus.min_confidence=getattr(a,"min_confidence",None); bus.hide_info=getattr(a,"hide_info",False)
     bus.goal=getattr(a,"goal",None); bus.profile_path=getattr(a,"profile",None)
+    try: bus.min_interval=float(getattr(bus,"min_interval",0) or 0.03)
+    except Exception: pass
     if getattr(a,"resume",False):
         try: st=db.load_state(target)
         except Exception as e: bus.log_error("load_state",e); st=None
@@ -2293,6 +2328,11 @@ def do_scan(a,oob,db,target,qtable,browser=None):
     load_plugins(sup,bus)
     if skip:
         sup.agents=[ag for ag in sup.agents if not any(s in ag.name.lower() for s in skip)]
+        for _t in list(sup.exploiters.keys()):
+            sup.exploiters[_t]=[ag for ag in sup.exploiters[_t] if ag in sup.agents]
+            if not sup.exploiters[_t]:
+                del sup.exploiters[_t]
+    bus._supervisor_agents=sup.agents
     newc=0
     try:
         for phase in ("discover","exploit_all","followups","deep_escalation"):

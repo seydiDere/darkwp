@@ -48,7 +48,7 @@ class SessionManager:
 
     def authenticated_names(self):
         with self._lock:
-            return [n for n, s in self.sessions.items() if s.get("authenticated")]
+            return [n for n, s in self.sessions.items() if s.get("authenticated") or s.get("anon")]
 
 
 def _from_http(http):
@@ -90,7 +90,7 @@ class MultiSessionIDORAgent(Agent):
         if "anon" not in sm.sessions:
             try:
                 s = requests.Session(); s.verify = False
-                sm.sessions["anon"] = {"sess": s, "authenticated": True}
+                sm.sessions["anon"] = {"sess": s, "authenticated": False, "anon": True}
             except Exception: pass
         names = sm.authenticated_names()
         bus.log("  [sessions] %d oturum: %s" % (len(names), ", ".join(names) or "-"))

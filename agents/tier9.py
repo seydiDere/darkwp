@@ -19,6 +19,7 @@ class AttackChainAgent(Agent):
     def followup(self, bus, http):
         if bus.data.get("_chain_done"): return
         bus.data["_chain_done"] = True
+        if bus.data.get("authenticated"): return
         findings = [f for f in bus.findings if f.get("data_extracted")]
         if not findings: return
         bus.log("\n[A55] AttackChainAgent (SQLi -> cred -> login)")

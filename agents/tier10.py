@@ -24,9 +24,11 @@ class AutonomyAgent(Agent):
         try:
             data = {}
             if os.path.exists(path):
-                data = json.load(open(path, encoding="utf-8"))
+                with open(path, encoding="utf-8") as fh:
+                    data = json.load(fh)
             data[str(prof["target"])] = prof
-            json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(data, fh, ensure_ascii=False, indent=2)
             bus.log("  [profile] %s kaydedildi" % path)
         except Exception:
             pass

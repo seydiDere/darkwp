@@ -37,7 +37,7 @@ _load_last()
 _orig_log=dw.Bus.log
 def _hook_log(self,msg):
     try:
-        clean=dw.ANSI.sub("",str(msg))
+        clean=dw.ANSI.sub("",dw.mask_secrets(str(msg)))
         with LOCK:
             LOGS.append(clean)
             if len(LOGS)>4000: del LOGS[:1000]

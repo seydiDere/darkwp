@@ -25,6 +25,8 @@ class AdaptivePlannerAgent(Agent):
         if not any(f.get("exploited") for f in bus.findings): tasks.append(("fallback_scan", "medium"))
         bus.log("\n[A56] AdaptivePlannerAgent")
         bus.log("  [PLAN] " + (", ".join("%s:%s" % (n, p) for n, p in tasks) or "ek gorev yok"))
+        _ORD = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+        tasks = sorted(tasks, key=lambda t: _ORD.get(t[1], 9))
         for name, prio in tasks:
             if bus.stopping(): break
             try:
