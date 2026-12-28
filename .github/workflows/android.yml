@@ -7,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,6 +23,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.36
+      - name: Android SDK hazirla (build-tools 34.0.0)
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$HOME/.buildozer/android/platform"
+          cd "$HOME/.buildozer/android/platform"
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -O cmdline.zip
+          rm -rf "$SDK" && mkdir -p "$SDK"
+          unzip -q cmdline.zip -d "$SDK"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses >/dev/null || true
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+          ls "$SDK/build-tools"
       - name: APK uret (debug)
         run: buildozer -v android debug
       - name: APK upload
