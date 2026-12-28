@@ -1936,6 +1936,33 @@ class Supervisor:
     def register(self,agent):
         self.agents.append(agent)
         for t in agent.handles: self.exploiters.setdefault(t,[]).append(agent)
+    def _early_auth(self):
+        bus=self.bus; http=self.http
+        bus.data["_early_auth_done"]=True
+        if not bus.login_forms: return
+        if bus.data.get("authenticated"): return
+        auth=next((x for x in self.agents if getattr(x,"name","")=="AuthAgent"), None)
+        if not auth: return
+        bus.log(C.BOLD+"\n[>] ERKEN GIRIS (login-first)"+C.W)
+        for lf in bus.login_forms[:3]:
+            if bus.stopping(): break
+            cand={"type":"auth","url":lf["url"],"form":lf,"score":7}
+            try:
+                if auth.exploit(cand,bus,http): break
+            except Exception as e:
+                bus.log_error("early_auth",e)
+        if bus.data.get("authenticated"):
+            bus.data["_auth_crawled"]=True
+            bus.log("  [login-first] oturum acildi -> oturumlu yeniden crawl")
+            for nm in ("CrawlAgent","JSAnalyzerAgent","OpenAPIAgent"):
+                if bus.stopping(): break
+                ag=next((x for x in self.agents if getattr(x,"name","")==nm),None)
+                if ag:
+                    try: ag.discover(bus,http)
+                    except Exception as e: bus.log_error("auth_recrawl:"+nm,e)
+        else:
+            bus.log("  [login-first] varsayilan kimlikle giris olmadi -> normal akis")
+
     def discover(self):
         resume=getattr(self.bus,"resume_loaded",False)
         for a in self.agents:
@@ -1945,9 +1972,14 @@ class Supervisor:
                 self.bus.log(f"  [resume] {a.name} atlandi (onceki state)"); continue
             if self.bus.deadline and time.time()>self.bus.deadline and a.name in ("CrawlAgent","FileAgent","ToolAgent","OpenAPIAgent","SubdomainAgent","TakeoverAgent","JSAnalyzerAgent","BrowserCrawlerAgent","FlowAgent","WPAgent"):
                 self.bus.log(f"  [~] sure butcesi doldu -> {a.name} atlandi"); continue
+            if a.name=="AuthAgent" and self.bus.data.get("_early_auth_done") and self.bus.data.get("authenticated"):
+                continue
             self.bus.data["coverage"]["agents"].add(a.name)
             self.bus.current_agent=a.name
-            try: a.discover(self.bus,self.http)
+            try:
+                a.discover(self.bus,self.http)
+                if a.name=="CrawlAgent" and not self.bus.data.get("_early_auth_done"):
+                    self._early_auth()
             except Exception as e:
                 self.bus.log_error(a.name,e)
                 if isinstance(e,(requests.exceptions.ConnectionError,requests.exceptions.Timeout)):

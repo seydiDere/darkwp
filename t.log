@@ -178,3 +178,35 @@
   [plugin] ValidatorAgent
   [plugin] AuthCrawlAgent
   [plugin] MultiSessionIDORAgent
+  [plugin] BasicAuthAgent
+  [plugin] BlindXSSAgent
+  [plugin] CSRFAgent
+  [plugin] DefaultPanelAgent
+  [plugin] DeserializationAgent
+  [plugin] ExternalToolsAgent
+  [plugin] FileUploadAgent
+  [plugin] RaceConditionAgent
+  [plugin] WPPluginAgent
+  [plugin] XXEOOBAgent
+  [plugin] ApiDeepAgent
+  [plugin] AuthSessionAgent
+  [plugin] ContentDiggerAgent
+  [plugin] JWTDeepAgent
+  [plugin] ParamMinerAgent
+  [plugin] PlannerGraphAgent
+  [plugin] AuthBypassDeepAgent
+  [plugin] AuthDiffAgent
+  [plugin] HPPAgent
+  [plugin] Log4ShellAgent
+  [plugin] NoSQLDeepAgent
+  [plugin] OAuthDeepAgent
+  [plugin] SSRFDeepAgent
+  [plugin] SmugglingAgent
+  [plugin] XXEDeepAgent
+  [plugin] DNSBruteAgent
+  [plugin] SourceMapAgent
+  [plugin] WaybackAgent
+  [plugin] ValidatorAgent
+  [plugin] AuthCrawlAgent
+  [plugin] MultiSessionIDORAgent
+  [plugin] SQLiChainAgent
