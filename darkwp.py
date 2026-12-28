@@ -165,10 +165,10 @@ def tamper_variants(payload):
     if " " in payload:
         vs.append(payload.replace(" ","/**/")); vs.append(payload.replace(" ","\t"))
     return list(dict.fromkeys(vs))
-def inject(http,point,param,payload):
+def inject(http,point,param,payload,allow_redirects=True):
     data=dict(point["data"]); data[param]=payload
-    if point["method"].upper()=="GET": return http.request(point["url"],"GET",params=data)
-    return http.request(point["url"],"POST",data=data)
+    if point["method"].upper()=="GET": return http.request(point["url"],"GET",params=data,allow_redirects=allow_redirects)
+    return http.request(point["url"],"POST",data=data,allow_redirects=allow_redirects)
 def baseline_time(http,bus,point,param):
     if getattr(bus,"oracle",None): return bus.oracle.baseline_time(point,param)
     with _NoJitter(bus):
@@ -208,7 +208,7 @@ class _OOBHandler(http.server.BaseHTTPRequestHandler):
     def _r(self):
         tok=self.path.strip("/").split("/")[0].split("?")[0]
         with self.server.oob._lock:
-            self.server.oob.hits.setdefault(tok,[]).append({"path":self.path})
+            self.server.oob.hits.setdefault(tok,[]).append({"path":self.path,"ip":self.client_address[0]})
         self.send_response(200); self.end_headers(); self.wfile.write(b"ok")
     def log_message(self,*a): pass
 class OOB:
@@ -253,8 +253,15 @@ class OOB:
     def token(self): return uuid.uuid4().hex[:12]
     def url(self,tok): return (self.base.rstrip("/")+"/"+tok) if self.base else None
     def got(self,tok):
+        local={"127.0.0.1","::1"}
+        try: local.add(self._ip())
+        except Exception: pass
+        try: local.add(socket.gethostbyname(socket.gethostname()))
+        except Exception: pass
         with self._lock:
-            if self.hits.get(tok): return True
+            hs=self.hits.get(tok,[])
+            if hs:
+                return any(((h.get("ip") or "") not in local) for h in hs)
             return any(tok in line for line in self._lines)
     def stop(self):
         if self.srv:
@@ -691,7 +698,7 @@ class ReconAgent(Agent):
         except Exception: pass
         r=http.request(bus.target)
         if not r: bus.add_finding("Site erisilemedi","Info",bus.target,"Baglanti yok"); return
-        self.tech(bus,r); self.waf(bus,r); self.ports(bus); self.subs(bus,http); self.robots(bus,http); self.passive(bus,http,r)
+        self.tech(bus,r); self.waf(bus,r); self.ports(bus,http); self.subs(bus,http); self.robots(bus,http); self.passive(bus,http,r)
         if bus.browser and bus.browser.kind:
             p=f"shot_{bus.host.replace(':','_')}.png"
             if bus.browser.screenshot(bus.target,p): bus.data["shots"].append(p); bus.log(f"  Screenshot: {p}")
@@ -711,7 +718,66 @@ class ReconAgent(Agent):
                        "Akamai":["akamai-grn"],"Imperva":["incap_ses","visid_incap"],"ModSecurity":["mod_security"],"Wordfence":["wordfence"]}.items():
             if any(x in blob for x in s): bus.data["waf"]=name; bus.log(f"  WAF: {C.Y}{name}{C.W}"); return
         bus.log("  WAF: yok")
-    def ports(self,bus):
+    def ports(self,bus,http=None):
+        def tcp(p):
+            s=socket.socket(); s.settimeout(1.5)
+            try: return s.connect_ex((bus.domain,p))==0
+            except Exception: return False
+            finally:
+                try: s.close()
+                except Exception: pass
+        def verify(p):
+            if bus.jitter and not getattr(bus,"_nojitter",0): time.sleep(random.uniform(0,bus.jitter))
+            if not tcp(p): return None
+            if p in (80,8080,8000,10000) and http is not None:
+                r=http.request(f"http://{bus.domain}:{p}/", timeout=3)
+                return p if r is not None else None
+            if p in (443,8443):
+                try:
+                    ctx=ssl.create_default_context(); ctx.check_hostname=False; ctx.verify_mode=ssl.CERT_NONE
+                    with socket.create_connection((bus.domain,p),timeout=3) as ss:
+                        with ctx.wrap_socket(ss,server_hostname=bus.domain) as tls:
+                            return p if tls.version() else None
+                except Exception: return None
+            s=None
+            try:
+                s=socket.socket(); s.settimeout(2); s.connect((bus.domain,p))
+                if p==6379:
+                    s.sendall(b"PING\r\n"); d=s.recv(64); return p if b"+PONG" in d else None
+                if p==3306:
+                    d=s.recv(128); dl=d.lower(); return p if (b"mysql" in dl or b"mariadb" in dl) else None
+                if p==5432:
+                    s.sendall(b"\x00\x00\x00\x08\x04\xd2\x16\x2f"); d=s.recv(64)
+                    return p if (d and d[0:1] in (b"S",b"N")) else None
+                if p==22:
+                    d=s.recv(64); return p if d.startswith(b"SSH-") else None
+                if p in (21,25,110,143):
+                    d=s.recv(128); return p if d.startswith((b"220",b"+OK",b"* OK")) else None
+                if p==9200:
+                    s.sendall(b"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+                    d=s.recv(256); return p if b"HTTP/1." in d else None
+                if p==5900:
+                    d=s.recv(16); return p if d.startswith(b"RFB ") else None
+                if p==3389:
+                    s.sendall(b"\x03\x00\x00\x13\x0e\xe0\x00\x00\x00\x00\x00\x01\x00\x08\x00\x03\x00\x00\x00")
+                    d=s.recv(32); return p if b"\x03\x00\x00" in d else None
+                if p==445:
+                    s.sendall(b"\x00\x00\x00\x45\xffSMBr" + b"\x00"*59)
+                    d=s.recv(64); return p if (b"SMB" in d or d.startswith(b"\x00\x00\x00")) else None
+                return None
+            except Exception:
+                return None
+            finally:
+                try: s.close()
+                except Exception: pass
+        op=[]
+        with ThreadPoolExecutor(max_workers=min(max(4,bus.threads),20)) as ex:
+            for res in ex.map(verify,PORTS.keys()):
+                if res: op.append(res)
+        bus.data["open_ports"]=op
+        if op: bus.log(f"  Acik portlar: {C.G}{', '.join(map(str,sorted(op)))}{C.W}")
+        risky=[p for p in op if p in (3306,5432,6379,27017,9200,3389,5900,445)]
+        if risky: bus.add_finding("Hassas portlar acik","Medium",bus.target,", ".join(f"{p}({PORTS[p]})" for p in sorted(risky)),category="Ports")
         def chk(p):
             if bus.jitter and not getattr(bus,"_nojitter",0): time.sleep(random.uniform(0,bus.jitter))
             s=socket.socket(); s.settimeout(1.0)
@@ -1209,7 +1275,7 @@ class SSRFAgent(Agent):
                 if not matched and bus.oob.base and oob_sent<6:
                     tok=bus.oob.token(); u=bus.oob.url(tok)
                     bus.data["oob_pending"].append({"token":tok,"type":"ssrf","url":point["url"],"how":"Blind SSRF","label":"SSRF (blind/OOB)"})
-                    inject(http,point,param,u); oob_sent+=1
+                    inject(http,point,param,u,allow_redirects=False); oob_sent+=1
     def exploit(self,cand,bus,http):
         point={"url":cand["url"],"method":cand["method"],"data":cand["data"]}; param=cand["param"]
         r=inject(http,point,param,cand["tgt"])
@@ -1764,7 +1830,9 @@ class OOBFollowupAgent(Agent):
                 time.sleep(0.5)
         for p in pend:
             if bus.oob.got(p["token"]):
-                bus.add_finding(p.get("label",p["type"])+" (OOB)","High",p["url"],"callback alindi",p["token"],
+                _lbl = p.get("label") or p["type"]
+                if "(OOB)" not in _lbl: _lbl += " (OOB)"
+                bus.add_finding(_lbl,"High",p["url"],"callback alindi",p["token"],
                                 exploited=True,confidence="kesin",how=p.get("how","OOB"),category="OOB")
 
 class ChainAgent(Agent):
@@ -2000,7 +2068,7 @@ def report(bus,db):
     except Exception: ip="?"
     did=[f"Hedef {bus.target} tarandi (IP {ip}).",
          f"Teknoloji: {', '.join(bus.data['tech']) or 'bilinmiyor'} | WAF: {bus.data['waf'] or 'yok'}.",
-         f"{len(bus.links)} link, {len(bus.points)} nokta, {len(params)} parametre test edildi.",
+         f"{len(bus.links)} link, {len(bus.points)} nokta kesfedildi, ilk {min(len(bus.points), bus.max_points)} test edildi (max_points={bus.max_points}), {len(params)} parametre.",
          f"{bus.req_count} istek, {len(bus.candidates)} aday.",
          f"{len(bus.data['coverage']['techniques'])} teknik: {', '.join(sorted(bus.data['coverage']['techniques'])) or '-'}.",
          f"{len(bus.data['coverage']['agents'])} ajan gorev aldi.",

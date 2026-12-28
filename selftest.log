@@ -148,3 +148,13 @@
 [A22] FileAgent
   [ADAY] file @ http://127.0.0.1:40837/.env
   [EXPLOITED] .env sizintisi (/.env) -> http://127.0.0.1:40837/.env
+
+[A5] SQLiAgent
+  [ADAY] sqli @ http://127.0.0.1:37431/sqli (id)
+
+[A10] XSSAgent
+  [ADAY] xss @ http://127.0.0.1:37431/xss (q)
+
+[A22] FileAgent
+  [ADAY] file @ http://127.0.0.1:37431/.env
+  [EXPLOITED] .env sizintisi (/.env) -> http://127.0.0.1:37431/.env
