@@ -1,0 +1,11 @@
+  [plugin] BasicAuthAgent
+  [plugin] BlindXSSAgent
+  [plugin] CSRFAgent
+  [plugin] DefaultPanelAgent
+  [plugin] DeserializationAgent
+  [plugin] ExternalToolsAgent
+  [plugin] FileUploadAgent
+  [plugin] OAuthRedirectAgent
+  [plugin] RaceConditionAgent
+  [plugin] WPPluginAgent
+  [plugin] XXEOOBAgent

@@ -1,0 +1,13 @@
+{
+  "generic|nowaf": {
+    "template": 0.1201
+  },
+  "server|waf": {
+    "template": 0.1201
+  },
+  "server|nowaf": {
+    "template": 0.1201,
+    "xss": 0.35,
+    "redirect": 0.245
+  }
+}

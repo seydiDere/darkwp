@@ -1,0 +1,13 @@
+*.bak*
+v20part_*
+v20_kod.txt
+darkwp.sqlite3
+darkwp_log_*.log
+rapor_*
+web_last.json
+bin/
+.buildozer/
+__pycache__/
+*.pyc
+*.apk
+empty.txt

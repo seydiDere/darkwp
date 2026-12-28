@@ -1,0 +1,22 @@
+[app]
+title = DarkWP
+package.name = darkwp
+package.domain = org.darkwp
+source.dir = .
+source.include_exts = py,kv,png,jpg,jpeg,atlas,json,txt,md,html,css
+source.exclude_dirs = bin,.git,__pycache__,build,.buildozer
+source.exclude_patterns = v20part_*,v20_kod.txt,*.bak,*.bak2,*.bak3,*.bak4,*.sqlite3,rapor_*,darkwp_log_*.log,web_last.json,fix_*.py,repair_*.py,*.zip,*.apk,empty.txt
+version = 20.0
+requirements = python3,kivy,requests
+orientation = portrait
+fullscreen = 0
+android.permissions = INTERNET
+android.api = 33
+android.minapi = 24
+android.archs = arm64-v8a,armeabi-v7a
+android.accept_sdk_license = True
+p4a.bootstrap = sdl2
+
+[buildozer]
+log_level = 2
+warn_on_root = 1
