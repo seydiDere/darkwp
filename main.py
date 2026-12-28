@@ -211,7 +211,7 @@ def make_card(color=CARD, radius=10):
             super().__init__(**kw)
             with self.canvas.before:
                 Color(*color)
-                self._rect = RoundedRectangle(radius=[radius])
+                self._rect = RoundedRectangle(radius=[radius, radius, radius, radius])
             self.bind(pos=self._u, size=self._u)
         def _u(self, *a):
             self._rect.pos = self.pos; self._rect.size = self.size
@@ -297,8 +297,8 @@ class Root(BoxLayout):
         r1.add_widget(self.lbl_agent); c.add_widget(r1)
         self.bar = Widget(size_hint=(1, None), height=8)
         with self.bar.canvas:
-            Color(*BORDER); self._bg = RoundedRectangle(radius=[4])
-            Color(*ACCENT); self._fg = RoundedRectangle(radius=[4], size=(0, 8))
+            Color(*BORDER); self._bg = RoundedRectangle(radius=[4, 4, 4, 4])
+            Color(*ACCENT); self._fg = RoundedRectangle(radius=[4, 4, 4, 4], size=(0, 8))
         self.bar.bind(pos=self._bar_update, size=self._bar_update); c.add_widget(self.bar)
         self.lbl_action = Label(text="—", font_size=11, color=BLUE, halign="left",
                                 valign="middle", size_hint=(1, None), height=20)
@@ -474,4 +474,19 @@ class DarkWPApp(App):
         return Root()
 
 if __name__ == "__main__":
-    DarkWPApp().run()
+    try:
+        DarkWPApp().run()
+    except Exception:
+        import traceback
+        err = traceback.format_exc()
+        try:
+            from kivy.logger import Logger as _KLog
+            _KLog.exception("DarkWP crash: " + err)
+        except Exception:
+            pass
+        try:
+            with open(os.path.join(BASE, "dwp_crash.log"), "a", encoding="utf-8") as f:
+                f.write(err + "\n")
+        except Exception:
+            pass
+        raise
