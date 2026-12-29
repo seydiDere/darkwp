@@ -1,0 +1,87 @@
+{
+  "host": "example.invalid",
+  "created": "2026-12-29T16:12:28",
+  "updated": "2026-12-29T16:12:28",
+  "revision": 2,
+  "tasks": [
+    {
+      "id": "T1",
+      "type": "discover",
+      "title": "recon + crawl",
+      "status": "done",
+      "attempts": 2,
+      "evidence": [
+        "links=1 points=0"
+      ],
+      "deps": [],
+      "note": "",
+      "updated": "2026-12-29T16:12:28"
+    },
+    {
+      "id": "T2",
+      "type": "enumerate",
+      "title": "endpoint + parametre kesfi",
+      "status": "done",
+      "attempts": 1,
+      "evidence": [
+        "links=1 points=0",
+        "candidates=0"
+      ],
+      "deps": [],
+      "note": "",
+      "updated": "2026-12-29T16:12:28"
+    },
+    {
+      "id": "T3",
+      "type": "test",
+      "title": "vuln testleri",
+      "status": "blocked",
+      "attempts": 1,
+      "evidence": [
+        "findings=0 verified=0"
+      ],
+      "deps": [],
+      "note": "kanit yok",
+      "updated": "2026-12-29T16:12:28"
+    },
+    {
+      "id": "T4",
+      "type": "exploit",
+      "title": "somuru zinciri",
+      "status": "blocked",
+      "attempts": 1,
+      "evidence": [
+        "exploited=0"
+      ],
+      "deps": [],
+      "note": "kanit yok",
+      "updated": "2026-12-29T16:12:28"
+    },
+    {
+      "id": "T5",
+      "type": "verify",
+      "title": "kanit dogrulama",
+      "status": "blocked",
+      "attempts": 1,
+      "evidence": [
+        "verified=0/0"
+      ],
+      "deps": [],
+      "note": "kanit yok",
+      "updated": "2026-12-29T16:12:28"
+    },
+    {
+      "id": "T6",
+      "type": "recover",
+      "title": "hata toparlama",
+      "status": "done",
+      "attempts": 1,
+      "evidence": [
+        "errors=0"
+      ],
+      "deps": [],
+      "note": "",
+      "updated": "2026-12-29T16:12:28"
+    }
+  ]
+}

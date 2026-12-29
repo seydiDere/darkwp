@@ -1,0 +1,32 @@
+{
+  "host": "127.0.0.1_41351",
+  "ts": "2026-12-29T16:19:21",
+  "soft": true,
+  "probes": [
+    {
+      "status": 200,
+      "len": 257,
+      "title": "SPA",
+      "hash": "94a6e64301cb533ac801916e6a879e80"
+    },
+    {
+      "status": 200,
+      "len": 257,
+      "title": "SPA",
+      "hash": "94a6e64301cb533ac801916e6a879e80"
+    },
+    {
+      "status": 200,
+      "len": 257,
+      "title": "SPA",
+      "hash": "94a6e64301cb533ac801916e6a879e80"
+    }
+  ],
+  "sig": {
+    "soft": true,
+    "len": 257,
+    "status": 200,
+    "title": "SPA",
+    "hash": "94a6e64301cb533ac801916e6a879e80"
+  }
+}

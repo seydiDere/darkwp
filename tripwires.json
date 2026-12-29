@@ -1,0 +1,28 @@
+{
+  "tripwires": [
+    {
+      "name": "kritik-yeni",
+      "severity": [
+        "High",
+        "Critical"
+      ],
+      "category": "",
+      "match": "",
+      "new_only": true,
+      "webhook": "",
+      "rescan": ""
+    },
+    {
+      "name": "yeni-yuksek",
+      "severity": [
+        "High",
+        "Critical"
+      ],
+      "category": "",
+      "match": "",
+      "new_only": true,
+      "webhook": "",
+      "rescan": ""
+    }
+  ]
+}

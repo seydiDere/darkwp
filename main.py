@@ -320,6 +320,13 @@ class Root(BoxLayout):
         r.add_widget(self.res_sum)
         self.res_box = TextInput(text="", readonly=True, multiline=True, font_size=sp(11), size_hint=(1, 1))
         r.add_widget(self.res_box)
+        try:
+            import wp_cards
+            bw = Button(text="WP Health / PTT", size_hint_y=None, height=dp(38), font_size=sp(12))
+            bw.bind(on_release=lambda *a: setattr(self.res_box, "text", wp_cards.cards_text()))
+            r.add_widget(bw)
+        except Exception:
+            pass
         b = Button(text="Son Raporu Kaydet", size_hint_y=None, height=dp(38), font_size=sp(12))
         b.bind(on_release=self.on_show_report)
         r.add_widget(b)
