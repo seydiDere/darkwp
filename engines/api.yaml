@@ -1,0 +1,6 @@
+name: api
+description: API/GraphQL odakli - sadece API ajanlari
+intensity: normal
+only: [CrawlAgent, FlowAgent, JSAnalyzerAgent, JSEndpointAgent, OpenAPIAgent, ApiDeepAgent, MobileApiAgent, GraphQLAgent, MassAssignmentAgent, PrototypeAgent, JWTAgent, JWTDeepAgent, AuthBypassAgent, AuthBypassDeepAgent, AuthSessionAgent, NoSQLAgent, NoSQLDeepAgent, IDORAgent, MultiSessionIDORAgent, OAuthDeepAgent, ParamMinerAgent, ContentDiggerAgent, GFAgent, SensitiveDataAgent]
+overrides:
+  skip: [browser, tool]

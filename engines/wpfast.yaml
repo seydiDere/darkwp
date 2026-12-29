@@ -1,0 +1,9 @@
+name: wpfast
+description: WP odakli hizli tarama (WP ajanlari + gerekli destek)
+intensity: normal
+only: [ReconAgent, CrawlAgent, JSAnalyzerAgent, WPAgent, WPPluginAgent, WPPluginCVEAgent, WPUpdateCheckAgent, WordPressAutopwnAgent, WPDeepAutopwnAgent, WPPluginBackdoorAgent, SensitiveDataAgent, ParamMinerAgent, ContentDiggerAgent, AuthSessionAgent, AuthCrawlAgent]
+overrides:
+  max_seconds: 150
+  max_requests: 500
+  skip: [browser, tool]
+proxy_auto: true

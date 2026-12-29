@@ -19,5 +19,29 @@
       "Headers",
       "Info"
     ]
+  },
+  "https://www.birhayalinpesinde.com": {
+    "target": "https://www.birhayalinpesinde.com",
+    "ts": 1798544913.4804747,
+    "tech": [
+      "X-Powered-By=PHP/7.4.33",
+      "WordPress"
+    ],
+    "waf": null,
+    "open_ports": [
+      21,
+      80,
+      110,
+      143,
+      443
+    ],
+    "authenticated": false,
+    "findings": 3,
+    "exploited": 1,
+    "creds": 0,
+    "categories": [
+      "Headers",
+      "WP"
+    ]
   }
 }

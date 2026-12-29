@@ -24,6 +24,25 @@ from kivy.uix.progressbar import ProgressBar
 from kivy.uix.screenmanager import ScreenManager, Screen
 
 Window.clearcolor = (0.06, 0.06, 0.08, 1)
+def _share_text(text, subject="DarkWP"):
+    try:
+        from jnius import autoclass, cast
+        PythonActivity = autoclass("org.kivy.android.PythonActivity")
+        Intent = autoclass("android.content.Intent")
+        String = autoclass("java.lang.String")
+        activity = PythonActivity.mActivity
+        intent = Intent()
+        intent.setAction(Intent.ACTION_SEND)
+        intent.putExtra(Intent.EXTRA_SUBJECT, String(subject))
+        intent.putExtra(Intent.EXTRA_TEXT, String(str(text)[:12000]))
+        intent.setType("text/plain")
+        chooser = Intent.createChooser(intent, cast("java.lang.CharSequence", String("Paylas")))
+        activity.startActivity(chooser)
+        return True
+    except Exception:
+        return False
+
+
 SETTINGS_FILE = os.path.join(BASE, "ui_settings.json")
 
 LOGS = []
@@ -288,7 +307,8 @@ class Root(BoxLayout):
         hb = BoxLayout(size_hint_y=None, height=dp(38), spacing=dp(6))
         b1 = Button(text="Log Kaydet", font_size=sp(12)); b1.bind(on_release=self.on_export_log)
         b2 = Button(text="Temizle", font_size=sp(12)); b2.bind(on_release=self.on_clear_log)
-        hb.add_widget(b1); hb.add_widget(b2); r.add_widget(hb)
+        b3 = Button(text="Paylas", font_size=sp(12)); b3.bind(on_release=self.on_share_log)
+        hb.add_widget(b1); hb.add_widget(b2); hb.add_widget(b3); r.add_widget(hb)
         sc.add_widget(r)
         return sc
 
@@ -303,6 +323,9 @@ class Root(BoxLayout):
         b = Button(text="Son Raporu Kaydet", size_hint_y=None, height=dp(38), font_size=sp(12))
         b.bind(on_release=self.on_show_report)
         r.add_widget(b)
+        b2 = Button(text="Paylas", size_hint_y=None, height=dp(36), font_size=sp(12))
+        b2.bind(on_release=self.on_share_result)
+        r.add_widget(b2)
         sc.add_widget(r)
         return sc
 
@@ -477,6 +500,30 @@ class Root(BoxLayout):
                 self.dot.text = "● Hazir"; self.dot.color = (0.6, 0.65, 0.7, 1)
                 self.lbl_stage.text = "Hazir."
 
+
+    def on_share_log(self, *a):
+        try:
+            txt = "\n".join(LOGS[-200:])
+            if _share_text(txt, "DarkWP Log"):
+                self.footer.text = "Paylasim acildi (log)"
+            else:
+                out = os.path.join(self._export_dir(), "dwp_share_log.txt")
+                with open(out, "w", encoding="utf-8") as f: f.write(txt)
+                self.footer.text = "Paylas yok; dosya: " + out
+        except Exception as e:
+            self.footer.text = "Paylas hata: " + str(e)[:80]
+
+    def on_share_result(self, *a):
+        try:
+            txt = (self.res_sum.text or "") + "\n\n" + (self.res_box.text or "")
+            if _share_text(txt, "DarkWP Sonuc"):
+                self.footer.text = "Paylasim acildi (sonuc)"
+            else:
+                out = os.path.join(self._export_dir(), "dwp_share_result.txt")
+                with open(out, "w", encoding="utf-8") as f: f.write(txt)
+                self.footer.text = "Paylas yok; dosya: " + out
+        except Exception as e:
+            self.footer.text = "Paylas hata: " + str(e)[:80]
 
 class DarkWPApp(App):
     def build(self):

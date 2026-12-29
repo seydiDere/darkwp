@@ -1,0 +1,4 @@
+name: wp
+description: WordPress odakli - wp + vuln + exploit
+intensity: normal
+stages: [wp, vuln, exploit]

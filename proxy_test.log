@@ -1,0 +1,6 @@
+ [proxy-auto] 5 proxy hazir
+  [adapt] rate-limit/WAF algilandi -> yavasliyor (min_interval=0.50s)
+ [proxy-auto] 0 proxy hazir
+  [adapt] rate-limit/WAF algilandi -> yavasliyor (min_interval=0.50s)
+ [proxy-auto] 49 proxy hazir
+  [adapt] rate-limit/WAF algilandi -> yavasliyor (min_interval=0.50s)

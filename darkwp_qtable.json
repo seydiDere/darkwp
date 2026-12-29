@@ -9,5 +9,8 @@
     "template": 0.1201,
     "xss": 0.35,
     "redirect": 0.245
+  },
+  "wordpress+x-powered-by|nowaf": {
+    "paramdeep": 0.0001
   }
 }

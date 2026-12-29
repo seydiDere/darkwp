@@ -1,0 +1,179 @@
+{
+  "host": "wordpress.org",
+  "target": "https://wordpress.org/news/",
+  "ts": "2026-12-29T11:31:53",
+  "summary": {
+    "checks_ok": 7,
+    "checks_total": 13,
+    "errors": 0,
+    "phases": 0,
+    "wp_findings": 0,
+    "findings_total": 0
+  },
+  "wp": {
+    "version": null,
+    "plugins": null
+  },
+  "checks": [
+    {
+      "name": "wp-json",
+      "url": "https://wordpress.org/wp-json/",
+      "ok": true,
+      "status": 200,
+      "ms": 1157,
+      "detail": "namespaces=27 routes=625",
+      "namespaces": [
+        "wp/v2",
+        "oembed/1.0",
+        "wporg/v1",
+        "global-header-footer/v1",
+        "wporg-site-quality/v1",
+        "akismet/v1",
+        "wpcom/v2",
+        "jetpack/v4",
+        "wporg-two-factor/1.0",
+        "wp-block-editor/v1",
+        "jetpack-premium-analytics/v1",
+        "jetpack/v4/woocommerce-stats",
+        "jetpack/v4/stats-app",
+        "block-visibility/v1",
+        "jetpack/v4/blaze-app",
+        "jetpack/v4/blaze",
+        "two-factor/1.0",
+        "jetpack/v4/import",
+        "videopress/v1",
+        "jetpack/v4/videopress",
+        "wpcom/v3",
+        "jetpack-boost/v1",
+        "my-jetpack/v1",
+        "jetpack/v4/explat",
+        "mcp",
+        "wp-site-health/v1",
+        "wp-abilities/v1"
+      ]
+    },
+    {
+      "name": "wp-login.php",
+      "url": "https://wordpress.org/wp-login.php",
+      "ok": true,
+      "status": 200,
+      "ms": 1291,
+      "detail": "login formu"
+    },
+    {
+      "name": "readme.html",
+      "url": "https://wordpress.org/readme.html",
+      "ok": false,
+      "status": 404,
+      "ms": 862,
+      "detail": "versiyon bulunamadi"
+    },
+    {
+      "name": "wp users",
+      "url": "https://wordpress.org/wp-json/wp/v2/users?per_page=100",
+      "ok": true,
+      "status": 200,
+      "ms": 850,
+      "detail": "12 kullanici: adamwood, annezazu, debdesign, gomp, grierson, joen, lancewillett, markoserb, poliuk, ryelle, wordpressdotorg, zieladam",
+      "users": [
+        "adamwood",
+        "annezazu",
+        "debdesign",
+        "gomp",
+        "grierson",
+        "joen",
+        "lancewillett",
+        "markoserb",
+        "poliuk",
+        "ryelle",
+        "wordpressdotorg",
+        "zieladam"
+      ]
+    },
+    {
+      "name": "xmlrpc.php",
+      "url": "https://wordpress.org/xmlrpc.php",
+      "ok": true,
+      "status": 200,
+      "ms": 612,
+      "detail": "79 metot | system.multicall,pingback.ping,wp.getUsersBlogs,wp.uploadFile"
+    },
+    {
+      "name": "wp-admin",
+      "url": "https://wordpress.org/wp-admin/",
+      "ok": true,
+      "status": 302,
+      "ms": 804,
+      "detail": "login redirect (SSO olabilir): https://login.wordpress.org/?redirect_to=https%3A%2F%2Fwordpress.org%2Fwp-admin%2F&locale=en_US"
+    },
+    {
+      "name": "author=1",
+      "url": "https://wordpress.org/?author=1",
+      "ok": false,
+      "status": 404,
+      "ms": 959,
+      "detail": "HTTP 404"
+    },
+    {
+      "name": "feed generator",
+      "url": "https://wordpress.org/feed/",
+      "ok": true,
+      "status": 200,
+      "ms": 1181,
+      "detail": "versiyon=7.3-alpha-66150"
+    },
+    {
+      "name": "sitemap",
+      "url": "https://wordpress.org/wp-sitemap.xml",
+      "ok": true,
+      "status": 200,
+      "ms": 939,
+      "detail": "/wp-sitemap.xml"
+    },
+    {
+      "name": "debug.log",
+      "url": "https://wordpress.org/wp-content/debug.log",
+      "ok": false,
+      "status": 404,
+      "ms": 869,
+      "detail": "HTTP 404"
+    },
+    {
+      "name": "uploads listing",
+      "url": "https://wordpress.org/wp-content/uploads/",
+      "ok": false,
+      "status": 404,
+      "ms": 704,
+      "detail": "HTTP 404"
+    },
+    {
+      "name": "plugins listing",
+      "url": "https://wordpress.org/wp-content/plugins/",
+      "ok": false,
+      "status": 403,
+      "ms": 12150,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "wp-config yedek",
+      "url": "https://wordpress.org/wp-config.php.txt",
+      "ok": false,
+      "status": 434,
+      "ms": 1796,
+      "detail": "HTTP 434"
+    }
+  ],
+  "phases": [],
+  "errors": [],
+  "wp_findings": [],
+  "findings_by_category": {},
+  "coverage": {
+    "agents": [],
+    "techniques": []
+  },
+  "warnings": [],
+  "log_tail": [
+    "  [adapt] rate-limit/WAF algilandi -> yavasliyor (min_interval=0.50s)",
+    "  [adapt] rate-limit/WAF algilandi -> yavasliyor (min_interval=0.50s)"
+  ]
+}

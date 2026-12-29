@@ -1,0 +1,6 @@
+name: passive
+description: Pasif - sadece recon + content, dusuk istek
+intensity: passive
+stages: [recon, content]
+overrides:
+  skip: [browser, tool]

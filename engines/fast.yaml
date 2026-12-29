@@ -1,0 +1,8 @@
+name: fast
+description: Hizli - recon + crawl + content + vuln (exploit yok, 120 sn)
+intensity: normal
+stages: [recon, crawl, content, vuln]
+overrides:
+  max_seconds: 120
+  max_requests: 600
+  skip: [racecondition, deserialization, smuggling, log4shell, browser, tool]

@@ -1,0 +1,156 @@
+{
+  "target": "https://www.birhayalinpesinde.com",
+  "generated": 1798544922.0327983,
+  "findings": [
+    {
+      "name": "Eksik Guvenlik Basliklari (6 adet)",
+      "severity": "Medium",
+      "category": "Headers",
+      "url": "https://www.birhayalinpesinde.com",
+      "agent": "ReconAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WP kullanici ifsasi",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.birhayalinpesinde.com",
+      "agent": "WPAgent",
+      "exploited": true,
+      "confidence": "spekülatif",
+      "verification": []
+    },
+    {
+      "name": "xmlrpc.php acik",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.birhayalinpesinde.com",
+      "agent": "WPAgent",
+      "exploited": false,
+      "confidence": "spekülatif",
+      "verification": []
+    },
+    {
+      "name": "WordPress kullanici listesi (REST)",
+      "severity": "Medium",
+      "category": "WP",
+      "url": "https://www.birhayalinpesinde.com/wp-json/wp/v2/users",
+      "agent": "WordPressAutopwnAgent",
+      "exploited": false,
+      "confidence": "kesin",
+      "verification": []
+    },
+    {
+      "name": "XML-RPC acik",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.birhayalinpesinde.com/xmlrpc.php",
+      "agent": "WordPressAutopwnAgent",
+      "exploited": false,
+      "confidence": "spekülatif",
+      "verification": []
+    },
+    {
+      "name": "WordPress REST icerik ifsasi",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.birhayalinpesinde.com/wp-json/wp/v2/posts",
+      "agent": "WordPressAutopwnAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    }
+  ],
+  "endpoints": [
+    {
+      "url": "https://www.birhayalinpesinde.com",
+      "findings": 3,
+      "exploited": 1
+    },
+    {
+      "url": "https://www.birhayalinpesinde.com/wp-json/wp/v2/users",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.birhayalinpesinde.com/xmlrpc.php",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.birhayalinpesinde.com/wp-json/wp/v2/posts",
+      "findings": 1,
+      "exploited": 0
+    }
+  ],
+  "creds": [],
+  "backdoors": [],
+  "wp": {
+    "version": null,
+    "users": [
+      "ali-can-aydogan",
+      "ali-ata-tuz",
+      "damla-tuzun",
+      "admin",
+      "deniz-pehlivan",
+      "ebru-bayrak",
+      "emre-eren",
+      "engin",
+      "erdi-ayan",
+      "gamze-arpakci",
+      "ismail-aksu",
+      "kaan-kocer",
+      "mehmet-magat",
+      "metehan-baslilar",
+      "muhammet-erdogmus",
+      "nedim-turkel",
+      "nesibe-damar",
+      "nurhan-atas",
+      "orkun-ok",
+      "ozlem-ates",
+      "sanem-coskun",
+      "sefer-karabuk",
+      "uzaktakiminikkiz",
+      "yurdem-demir",
+      "yusuf"
+    ],
+    "plugins": {},
+    "themes": {}
+  },
+  "sensitive": {
+    "credit_card": [],
+    "iban": [],
+    "tckn": [],
+    "email": [],
+    "aws_key": [],
+    "jwt": []
+  },
+  "edges": [
+    {
+      "from": "cat:Headers",
+      "to": "url:https://www.birhayalinpesinde.com"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.birhayalinpesinde.com"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.birhayalinpesinde.com"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.birhayalinpesinde.com/wp-json/wp/v2/users"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.birhayalinpesinde.com/xmlrpc.php"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.birhayalinpesinde.com/wp-json/wp/v2/posts"
+    }
+  ]
+}

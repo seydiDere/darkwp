@@ -1,0 +1,383 @@
+{
+  "host": "www.birhayalinpesinde.com",
+  "target": "https://www.birhayalinpesinde.com",
+  "ts": "2026-12-29T14:48:51",
+  "summary": {
+    "checks_ok": 8,
+    "checks_total": 13,
+    "errors": 4,
+    "phases": 2,
+    "wp_findings": 5,
+    "findings_total": 6
+  },
+  "wp": {
+    "version": null,
+    "plugins": []
+  },
+  "checks": [
+    {
+      "name": "wp-json",
+      "url": "https://www.birhayalinpesinde.com/wp-json/",
+      "ok": true,
+      "status": 200,
+      "ms": 249,
+      "detail": "namespaces=10 routes=186",
+      "namespaces": [
+        "oembed/1.0",
+        "litespeed/v1",
+        "litespeed/v3",
+        "redirection/v1",
+        "saswp-output",
+        "yoast/v1",
+        "ad-inserter/v1",
+        "wp/v2",
+        "wp-site-health/v1",
+        "wp-block-editor/v1"
+      ]
+    },
+    {
+      "name": "wp-login.php",
+      "url": "https://www.birhayalinpesinde.com/wp-login.php",
+      "ok": true,
+      "status": 200,
+      "ms": 306,
+      "detail": "login formu"
+    },
+    {
+      "name": "readme.html",
+      "url": "https://www.birhayalinpesinde.com/readme.html",
+      "ok": false,
+      "status": 403,
+      "ms": 267,
+      "detail": "versiyon bulunamadi"
+    },
+    {
+      "name": "wp users",
+      "url": "https://www.birhayalinpesinde.com/wp-json/wp/v2/users?per_page=100",
+      "ok": true,
+      "status": 200,
+      "ms": 1222,
+      "detail": "25 kullanici: admin, ali-ata-tuz, ali-can-aydogan, damla-tuzun, deniz-pehlivan, ebru-bayrak, emre-eren, engin, erdi-ayan, gamze-arpakci, ismail-aksu, kaan-kocer",
+      "users": [
+        "admin",
+        "ali-ata-tuz",
+        "ali-can-aydogan",
+        "damla-tuzun",
+        "deniz-pehlivan",
+        "ebru-bayrak",
+        "emre-eren",
+        "engin",
+        "erdi-ayan",
+        "gamze-arpakci",
+        "ismail-aksu",
+        "kaan-kocer",
+        "mehmet-magat",
+        "metehan-baslilar",
+        "muhammet-erdogmus",
+        "nedim-turkel",
+        "nesibe-damar",
+        "nurhan-atas",
+        "orkun-ok",
+        "ozlem-ates",
+        "sanem-coskun",
+        "sefer-karabuk",
+        "uzaktakiminikkiz",
+        "yurdem-demir",
+        "yusuf"
+      ]
+    },
+    {
+      "name": "xmlrpc.php",
+      "url": "https://www.birhayalinpesinde.com/xmlrpc.php",
+      "ok": true,
+      "status": 200,
+      "ms": 557,
+      "detail": "80 metot | system.multicall,pingback.ping,wp.getUsersBlogs,wp.uploadFile"
+    },
+    {
+      "name": "wp-admin",
+      "url": "https://www.birhayalinpesinde.com/wp-admin/",
+      "ok": true,
+      "status": 302,
+      "ms": 438,
+      "detail": "https://www.birhayalinpesinde.com/wp-login.php?redirect_to=https%3A%2F%2Fwww.birhayalinpesinde.com%2Fwp-admin%2F&reauth=1"
+    },
+    {
+      "name": "author=1",
+      "url": "https://www.birhayalinpesinde.com/?author=1",
+      "ok": true,
+      "status": 301,
+      "ms": 503,
+      "detail": "https://www.birhayalinpesinde.com/author/admin"
+    },
+    {
+      "name": "feed generator",
+      "url": "https://www.birhayalinpesinde.com/feed/",
+      "ok": true,
+      "status": 200,
+      "ms": 1163,
+      "detail": "versiyon=6.1.17"
+    },
+    {
+      "name": "sitemap",
+      "url": "https://www.birhayalinpesinde.com/wp-sitemap.xml",
+      "ok": true,
+      "status": 200,
+      "ms": 676,
+      "detail": "/wp-sitemap.xml"
+    },
+    {
+      "name": "debug.log",
+      "url": "https://www.birhayalinpesinde.com/wp-content/debug.log",
+      "ok": false,
+      "status": 403,
+      "ms": 155,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "uploads listing",
+      "url": "https://www.birhayalinpesinde.com/wp-content/uploads/",
+      "ok": false,
+      "status": 200,
+      "ms": 319,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "plugins listing",
+      "url": "https://www.birhayalinpesinde.com/wp-content/plugins/",
+      "ok": false,
+      "status": 200,
+      "ms": 291,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "wp-config yedek",
+      "url": "https://www.birhayalinpesinde.com/wp-config.php.txt",
+      "ok": false,
+      "status": 403,
+      "ms": 847,
+      "detail": "HTTP 403"
+    }
+  ],
+  "phases": [
+    {
+      "phase": "discover",
+      "seconds": 936.59,
+      "ok": true
+    },
+    {
+      "phase": "exploit_all",
+      "seconds": 72.14,
+      "ok": true
+    }
+  ],
+  "errors": [
+    {
+      "ts": "2026-12-29T14:32:03",
+      "kind": "error",
+      "phase": "requests",
+      "type": "ConnectionError",
+      "error": "HTTPConnectionPool(host='www.birhayalinpesinde.com', port=10000): Max retries exceeded with url: / (Caused by ReadTimeoutError(\"HTTPConnectionPool(host='www.birhayalinpesinde.com', port=10000): Read timed out. (read timeout=3)\"))",
+      "trace": "most recent call last):\n  File \"/data/data/com.termux/files/home/darkwp/darkwp.py\", line 654, in request\n    r=s.request(method,url,params=params,data=data,headers=hdrs,timeout=timeout,verify=False,allow_redirects=allow_redirects,proxies=self._pick_proxies(),files=files)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/site-packages/requests/sessions.py\", line 651, in request\n    resp = self.send(prep, **send_kwargs)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/site-packages/requests/sessions.py\", line 784, in send\n    r = adapter.send(request, **kwargs)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/site-packages/requests/adapters.py\", line 729, in send\n    raise ConnectionError(e, request=request)\nrequests.exceptions.ConnectionError: HTTPConnectionPool(host='www.birhayalinpesinde.com', port=10000): Max retries exceeded with url: / (Caused by ReadTimeoutError(\"HTTPConnectionPool(host='www.birhayalinpesinde.com', port=10000): Read timed out. (read timeout=3)\"))\n"
+    },
+    {
+      "ts": "2026-12-29T14:32:03",
+      "kind": "error",
+      "phase": "requests",
+      "type": "ConnectionError",
+      "error": "HTTPConnectionPool(host='www.birhayalinpesinde.com', port=8080): Max retries exceeded with url: / (Caused by ReadTimeoutError(\"HTTPConnectionPool(host='www.birhayalinpesinde.com', port=8080): Read timed out. (read timeout=3)\"))",
+      "trace": " (most recent call last):\n  File \"/data/data/com.termux/files/home/darkwp/darkwp.py\", line 654, in request\n    r=s.request(method,url,params=params,data=data,headers=hdrs,timeout=timeout,verify=False,allow_redirects=allow_redirects,proxies=self._pick_proxies(),files=files)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/site-packages/requests/sessions.py\", line 651, in request\n    resp = self.send(prep, **send_kwargs)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/site-packages/requests/sessions.py\", line 784, in send\n    r = adapter.send(request, **kwargs)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/site-packages/requests/adapters.py\", line 729, in send\n    raise ConnectionError(e, request=request)\nrequests.exceptions.ConnectionError: HTTPConnectionPool(host='www.birhayalinpesinde.com', port=8080): Max retries exceeded with url: / (Caused by ReadTimeoutError(\"HTTPConnectionPool(host='www.birhayalinpesinde.com', port=8080): Read timed out. (read timeout=3)\"))\n"
+    },
+    {
+      "ts": "2026-12-29T14:32:06",
+      "kind": "error",
+      "phase": "urllib",
+      "type": "TimeoutError",
+      "error": "timed out",
+      "trace": "(e, request=request)\nrequests.exceptions.ConnectionError: HTTPConnectionPool(host='www.birhayalinpesinde.com', port=8080): Max retries exceeded with url: / (Caused by ReadTimeoutError(\"HTTPConnectionPool(host='www.birhayalinpesinde.com', port=8080): Read timed out. (read timeout=3)\"))\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/data/data/com.termux/files/home/darkwp/darkwp.py\", line 770, in _urllib\n    resp=opener.open(req,timeout=timeout)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/urllib/request.py\", line 487, in open\n    response = self._open(req, data)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/urllib/request.py\", line 504, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n                              '_open', req)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\nTimeoutError: timed out\n"
+    },
+    {
+      "ts": "2026-12-29T14:32:06",
+      "kind": "error",
+      "phase": "urllib",
+      "type": "TimeoutError",
+      "error": "timed out",
+      "trace": ", request=request)\nrequests.exceptions.ConnectionError: HTTPConnectionPool(host='www.birhayalinpesinde.com', port=10000): Max retries exceeded with url: / (Caused by ReadTimeoutError(\"HTTPConnectionPool(host='www.birhayalinpesinde.com', port=10000): Read timed out. (read timeout=3)\"))\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/data/data/com.termux/files/home/darkwp/darkwp.py\", line 770, in _urllib\n    resp=opener.open(req,timeout=timeout)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/urllib/request.py\", line 487, in open\n    response = self._open(req, data)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/urllib/request.py\", line 504, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n                              '_open', req)\n  File \"/data/data/com.termux/files/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\nTimeoutError: timed out\n"
+    }
+  ],
+  "wp_findings": [
+    {
+      "name": "WP kullanici ifsasi",
+      "severity": "Low",
+      "url": "https://www.birhayalinpesinde.com"
+    },
+    {
+      "name": "xmlrpc.php acik",
+      "severity": "Low",
+      "url": "https://www.birhayalinpesinde.com"
+    },
+    {
+      "name": "WordPress kullanici listesi (REST)",
+      "severity": "Medium",
+      "url": "https://www.birhayalinpesinde.com/wp-json/wp/v2/users"
+    },
+    {
+      "name": "XML-RPC acik",
+      "severity": "Low",
+      "url": "https://www.birhayalinpesinde.com/xmlrpc.php"
+    },
+    {
+      "name": "WordPress REST icerik ifsasi",
+      "severity": "Low",
+      "url": "https://www.birhayalinpesinde.com/wp-json/wp/v2/posts"
+    }
+  ],
+  "findings_by_category": {
+    "Headers": 1,
+    "WP": 5
+  },
+  "coverage": {
+    "agents": [
+      "AdaptivePlannerAgent",
+      "AuthAgent",
+      "AuthCrawlAgent",
+      "AuthSessionAgent",
+      "AutoProxyAgent",
+      "AutonomyAgent",
+      "ContentDiggerAgent",
+      "CoordinationAgent",
+      "CrawlAgent",
+      "DeepVerifyAgent",
+      "JSAnalyzerAgent",
+      "KnowledgeGraphAgent",
+      "LearningAgent",
+      "NotifyAgent",
+      "ParamMinerAgent",
+      "PlannerAgent",
+      "PlannerGraphAgent",
+      "ReconAgent",
+      "SensitiveDataAgent",
+      "ValidatorAgent",
+      "WPAgent",
+      "WPDeepAutopwnAgent",
+      "WPHealthAgent",
+      "WPPluginAgent",
+      "WPPluginBackdoorAgent",
+      "WPPluginCVEAgent",
+      "WPUpdateCheckAgent",
+      "WordPressAutopwnAgent"
+    ],
+    "techniques": [
+      "paramdeep"
+    ]
+  },
+  "warnings": [
+    "  [!] --skip 'jwtdeepagent' hicbir ajana uymadi",
+    "  [!] --skip 'apideepagent' hicbir ajana uymadi",
+    "  [!] --skip 'basicauthagent' hicbir ajana uymadi",
+    "  [!] --skip 'blindxssagent' hicbir ajana uymadi",
+    "  [!] --skip 'csrfagent' hicbir ajana uymadi",
+    "  [!] --skip 'defaultpanelagent' hicbir ajana uymadi",
+    "  [!] --skip 'deserializationagent' hicbir ajana uymadi",
+    "  [!] --skip 'externaltoolsagent' hicbir ajana uymadi",
+    "  [!] --skip 'fileuploadagent' hicbir ajana uymadi",
+    "  [!] --skip 'raceconditionagent' hicbir ajana uymadi",
+    "  [!] --skip 'xxeoobagent' hicbir ajana uymadi",
+    "  [!] --skip 'authbypassdeepagent' hicbir ajana uymadi",
+    "  [!] --skip 'authdiffagent' hicbir ajana uymadi",
+    "  [!] --skip 'hppagent' hicbir ajana uymadi",
+    "  [!] --skip 'log4shellagent' hicbir ajana uymadi",
+    "  [!] --skip 'nosqldeepagent' hicbir ajana uymadi",
+    "  [!] --skip 'oauthdeepagent' hicbir ajana uymadi",
+    "  [!] --skip 'ssrfdeepagent' hicbir ajana uymadi",
+    "  [!] --skip 'smugglingagent' hicbir ajana uymadi",
+    "  [!] --skip 'xxedeepagent' hicbir ajana uymadi",
+    "  [!] --skip 'dnsbruteagent' hicbir ajana uymadi",
+    "  [!] --skip 'sourcemapagent' hicbir ajana uymadi",
+    "  [!] --skip 'waybackagent' hicbir ajana uymadi",
+    "  [!] --skip 'multisessionidoragent' hicbir ajana uymadi",
+    "  [!] --skip 'sqlichainagent' hicbir ajana uymadi",
+    "  [!] --skip 'attackchainagent' hicbir ajana uymadi",
+    "  [!] --skip 'postexploitagent' hicbir ajana uymadi",
+    "  [!] --skip 'lfichainagent' hicbir ajana uymadi",
+    "  [!] --skip 'sqlioutfileagent' hicbir ajana uymadi",
+    "  [!] --skip 'ssrfgopheragent' hicbir ajana uymadi",
+    "  [!] --skip 'mysqlpivotagent' hicbir ajana uymadi",
+    "  [!] --skip 'hashcrackagent' hicbir ajana uymadi",
+    "  [!] --skip 'redisdeepagent' hicbir ajana uymadi",
+    "  [!] --skip 'reactoragent' hicbir ajana uymadi",
+    "  [!] --skip 'jsendpointagent' hicbir ajana uymadi",
+    "  [!] --skip 'mobileapiagent' hicbir ajana uymadi",
+    "  [!] --skip 'subdomainextraagent' hicbir ajana uymadi",
+    "  [!] --skip 'postureagent' hicbir ajana uymadi",
+    "  [!] --skip 'hygieneagent' hicbir ajana uymadi",
+    "  [!] --skip 'cloudbucketagent' hicbir ajana uymadi",
+    "  [!] --skip 'gfagent' hicbir ajana uymadi",
+    "  [!] --skip 'kevagent' hicbir ajana uymadi",
+    "  [HATA:requests] HTTPConnectionPool(host='www.birhayalinpesinde.com', port=10000): Max retries exceeded with url: / (Caused by ReadTimeoutError(\"HTTPConnectionPool(host='www.birhayalinpesinde.com', port=10000): Read timed out. (read timeout=3)\"))",
+    "  [HATA:requests] HTTPConnectionPool(host='www.birhayalinpesinde.com', port=8080): Max retries exceeded with url: / (Caused by ReadTimeoutError(\"HTTPConnectionPool(host='www.birhayalinpesinde.com', port=8080): Read timed out. (read timeout=3)\"))",
+    "  [HATA:urllib] timed out",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/basinda-birhayalinpesinde sizilamadi -> sonraki"
+  ],
+  "log_tail": [
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki",
+    "  [!] paramdeep @ https://www.birhayalinpesinde.com/basinda-birhayalinpesinde sizilamadi -> sonraki",
+    "  [profile] darkwp_profiles.json kaydedildi",
+    "",
+    "[A56] AdaptivePlannerAgent",
+    "  [PLAN] wp_deep:high",
+    "  [PLAN] uygulandi",
+    "",
+    "[A60] WordPressAutopwnAgent",
+    "  [MEDIUM] WordPress kullanici listesi (REST) -> https://www.birhayalinpesinde.com/wp-json/wp/v2/users",
+    "  [LOW] XML-RPC acik -> https://www.birhayalinpesinde.com/xmlrpc.php",
+    "  [LOW] WordPress REST icerik ifsasi -> https://www.birhayalinpesinde.com/wp-json/wp/v2/posts",
+    "",
+    "[A62] SensitiveDataAgent",
+    "",
+    "[A61] WPDeepAutopwnAgent",
+    "  [wp] harvest -> harvest_www.birhayalinpesinde.com.json",
+    "",
+    "[A70] CoordinationAgent — paylasilan kara tahta:",
+    "  [coord] categories: 2",
+    "  [coord] urls: 4",
+    "  [coord] exploited: 1",
+    "  [coord] wp_users: 25",
+    "  [ucb] bandit kaydedildi -> darkwp_ucb.json",
+    "  [graph] attack_graph_www.birhayalinpesinde.com.json -> findings=6 endpoints=4 creds=0 backdoors=0"
+  ]
+}

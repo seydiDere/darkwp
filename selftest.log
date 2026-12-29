@@ -918,3 +918,43 @@
 [A22] FileAgent
   [ADAY] file @ http://127.0.0.1:43133/.env
   [EXPLOITED] .env sizintisi (/.env) -> http://127.0.0.1:43133/.env
+
+[A5] SQLiAgent
+  [ADAY] sqli @ http://127.0.0.1:37445/sqli (id)
+
+[A10] XSSAgent
+  [ADAY] xss @ http://127.0.0.1:37445/xss (q)
+
+[A22] FileAgent
+  [ADAY] file @ http://127.0.0.1:37445/.env
+  [EXPLOITED] .env sizintisi (/.env) -> http://127.0.0.1:37445/.env
+
+[A5] SQLiAgent
+  [ADAY] sqli @ http://127.0.0.1:37715/sqli (id)
+
+[A10] XSSAgent
+  [ADAY] xss @ http://127.0.0.1:37715/xss (q)
+
+[A22] FileAgent
+  [ADAY] file @ http://127.0.0.1:37715/.env
+  [EXPLOITED] .env sizintisi (/.env) -> http://127.0.0.1:37715/.env
+
+[A5] SQLiAgent
+  [ADAY] sqli @ http://127.0.0.1:39175/sqli (id)
+
+[A10] XSSAgent
+  [ADAY] xss @ http://127.0.0.1:39175/xss (q)
+
+[A22] FileAgent
+  [ADAY] file @ http://127.0.0.1:39175/.env
+  [EXPLOITED] .env sizintisi (/.env) -> http://127.0.0.1:39175/.env
+
+[A5] SQLiAgent
+  [ADAY] sqli @ http://127.0.0.1:37157/sqli (id)
+
+[A10] XSSAgent
+  [ADAY] xss @ http://127.0.0.1:37157/xss (q)
+
+[A22] FileAgent
+  [ADAY] file @ http://127.0.0.1:37157/.env
+  [EXPLOITED] .env sizintisi (/.env) -> http://127.0.0.1:37157/.env
