@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # proxy_auto.py — DarkWP: coklu kaynaktan calisan proxy bul + dogrula + cache
-#   python proxy_auto.py fetch     -> aday topla, dogrula, proxies_auto.{json,txt} yaz
-#   python proxy_auto.py check     -> cache'tekileri tekrar dogrula
-#   python proxy_auto.py list      -> en hizli 20 proxy
+#   python proxy_auto.py fetch
+#   python proxy_auto.py check
+#   python proxy_auto.py list
 import argparse, json, os, re, sys, time, warnings
 warnings.filterwarnings("ignore")
 from concurrent.futures import ThreadPoolExecutor, as_completed
