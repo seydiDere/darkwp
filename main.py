@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# main.py — DarkWP v21.0 (sekmeli, animasyonlu, canli ajan/progress arayuzu)
+# main.py — DarkWP v25 (Artex benzeri arayuz, tamamen Turkce)
 import os, sys, threading, argparse, json, glob, time
 BASE = os.path.dirname(os.path.abspath(__file__))
 try: os.chdir(BASE)
@@ -17,13 +17,16 @@ from kivy.metrics import dp, sp
 from kivy.core.window import Window
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
+from kivy.uix.scrollview import ScrollView
 from kivy.uix.textinput import TextInput
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.progressbar import ProgressBar
 from kivy.uix.screenmanager import ScreenManager, Screen
 
-Window.clearcolor = (0.06, 0.06, 0.08, 1)
+Window.clearcolor = (0.05, 0.05, 0.07, 1)
+
+
 def _share_text(text, subject="DarkWP"):
     try:
         from jnius import autoclass, cast
@@ -53,6 +56,7 @@ STATE = {
     "start_ts": 0.0,
 }
 LAST_BUS = {}
+
 
 def _clean(msg):
     s = str(msg)
@@ -149,7 +153,7 @@ try:
     _orig_inject = dw.inject
     def _hook_inject(http, point, param, payload, allow_redirects=True):
         try:
-            STATE["action"] = "Test: %s=%s @ %s" % (
+            STATE["action"] = "%s=%s @ %s" % (
                 param, str(payload)[:24], str(point.get("url", ""))[:38])
         except Exception: pass
         return _orig_inject(http, point, param, payload, allow_redirects)
@@ -161,6 +165,7 @@ def load_settings():
     try:
         with open(SETTINGS_FILE, encoding="utf-8") as f: return json.load(f)
     except Exception: return {}
+
 
 def save_settings(d):
     try:
@@ -196,19 +201,21 @@ def run_scan(cfg):
 
 class Root(BoxLayout):
     def __init__(self, **kw):
-        super().__init__(orientation="vertical", padding=dp(8), spacing=dp(4), **kw)
+        super().__init__(orientation="vertical", padding=dp(8), spacing=dp(6), **kw)
         self._tick = 0
         self._log_n = 0
         self._res_filled = False
         self._build_header()
-        self._build_tabs()
         self.sm = ScreenManager()
         self.sm.add_widget(self._make_scan_screen())
-        self.sm.add_widget(self._make_settings_screen())
+        self.sm.add_widget(self._make_discovery_screen())
         self.sm.add_widget(self._make_log_screen())
         self.sm.add_widget(self._make_result_screen())
+        self.sm.add_widget(self._make_settings_screen())
         self.add_widget(self.sm)
-        self.footer = Label(text="Hazir.", size_hint_y=None, height=dp(22), font_size=sp(12))
+        self._build_tabs()
+        self.footer = Label(text="Hazir.", size_hint_y=None, height=dp(22), font_size=sp(12),
+                            color=(0.6, 0.75, 0.75, 1))
         self.add_widget(self.footer)
         self._load_settings()
         Clock.schedule_interval(self.refresh, 0.4)
@@ -216,37 +223,50 @@ class Root(BoxLayout):
     # ---------- üst ----------
     def _build_header(self):
         h = BoxLayout(size_hint_y=None, height=dp(34), spacing=dp(6))
-        t = Label(text="DARKWP v21", font_size=sp(18), color=(0.2, 0.9, 0.95, 1), halign="left")
+        t = Label(text="DARKWP v25", font_size=sp(18), color=(0.2, 0.9, 0.95, 1), halign="left")
         h.add_widget(t)
         self.dot = Label(text="● Hazir", font_size=sp(12), color=(0.6, 0.65, 0.7, 1),
-                         size_hint=(None, 1), width=dp(110), halign="right")
+                         size_hint=(None, 1), width=dp(130), halign="right")
         h.add_widget(self.dot)
         self.add_widget(h)
 
     def _build_tabs(self):
-        self.tabbar = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(4))
+        self.tabbar = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(3))
         self.tabs = {}
-        for key, label in (("scan", "Tarama"), ("set", "Ayarlar"), ("log", "Log"), ("res", "Sonuc")):
+        for key, label in (("scan", "Tara"), ("disc", "Kesif"), ("log", "Akis"),
+                           ("res", "Bulgular"), ("set", "Ayarlar")):
             b = Button(text=label, font_size=sp(13))
             b.bind(on_release=lambda inst, k=key: self._tab(k))
             self.tabbar.add_widget(b)
             self.tabs[key] = b
         self.add_widget(self.tabbar)
+        self._tab("scan")
 
     def _tab(self, key):
         try: self.sm.current = key
         except Exception: pass
         for k, b in self.tabs.items():
-            b.background_color = (0.1, 0.5, 0.55, 1) if k == key else (0.3, 0.3, 0.35, 1)
+            b.background_color = (0.05, 0.5, 0.55, 1) if k == key else (0.25, 0.25, 0.3, 1)
 
     # ---------- Tarama ----------
     def _make_scan_screen(self):
         sc = Screen(name="scan")
-        r = BoxLayout(orientation="vertical", padding=dp(8), spacing=dp(6))
-        r.add_widget(Label(text="Hedef URL", size_hint_y=None, height=dp(18), font_size=sp(12)))
-        self.url = TextInput(text="https://public-firing-range.appspot.com", multiline=False,
+        r = BoxLayout(orientation="vertical", padding=dp(4), spacing=dp(6))
+        r.add_widget(Label(text="Hedef adres (URL)", size_hint_y=None, height=dp(18), font_size=sp(12),
+                           color=(0.7, 0.8, 0.85, 1)))
+        self.url = TextInput(text="https://ornek.com", multiline=False,
                              size_hint_y=None, height=dp(42), font_size=sp(15))
         r.add_widget(self.url)
+
+        r.add_widget(Label(text="Hazir mod sec", size_hint_y=None, height=dp(16), font_size=sp(11),
+                           color=(0.6, 0.7, 0.75, 1)))
+        chips = BoxLayout(size_hint_y=None, height=dp(32), spacing=dp(4))
+        for label, mode in (("Tam", "full"), ("Hizli", "fast"), ("WordPress", "wp"), ("Sifre", "cred")):
+            b = Button(text=label, font_size=sp(11))
+            b.bind(on_release=lambda inst, m=mode: self._preset(m))
+            chips.add_widget(b)
+        r.add_widget(chips)
+
         self.lbl_stage = Label(text="Hazir.", size_hint_y=None, height=dp(20), font_size=sp(13),
                                color=(0.7, 0.9, 0.9, 1))
         r.add_widget(self.lbl_stage)
@@ -257,77 +277,121 @@ class Root(BoxLayout):
         self.lbl_action = Label(text="Islem: -", size_hint_y=None, height=dp(18), font_size=sp(11),
                                 color=(0.55, 0.75, 0.95, 1))
         r.add_widget(self.lbl_action)
-        self.lbl_stats = Label(text="Istek 0/0  ·  Bulgu 0  ·  Sizma 0  ·  Sure 00:00",
+        self.lbl_stats = Label(text="Istek 0  ·  Bulgu 0  ·  Sizma 0  ·  Sure 00:00",
                                size_hint_y=None, height=dp(18), font_size=sp(11))
         r.add_widget(self.lbl_stats)
-        hb = BoxLayout(size_hint_y=None, height=dp(48), spacing=dp(8))
-        self.btn_start = Button(text="BASLAT", font_size=sp(16), background_color=(0.0, 0.6, 0.55, 1))
+        hb = BoxLayout(size_hint_y=None, height=dp(50), spacing=dp(8))
+        self.btn_start = Button(text="TARAMAYI BASLAT", font_size=sp(16),
+                                background_color=(0.0, 0.6, 0.55, 1))
         self.btn_start.bind(on_release=self.on_start)
         self.btn_stop = Button(text="DURDUR", font_size=sp(16), background_color=(0.6, 0.2, 0.2, 1))
         self.btn_stop.bind(on_release=self.on_stop)
         hb.add_widget(self.btn_start); hb.add_widget(self.btn_stop)
         r.add_widget(hb)
-        self.lbl_hint = Label(text="Ayarlar sekmesinden threads/limit/proxy degistirebilirsin.",
-                              size_hint_y=None, height=dp(18), font_size=sp(10),
-                              color=(0.5, 0.55, 0.6, 1))
-        r.add_widget(self.lbl_hint)
+        r.add_widget(Label(text="Ayarlar sekmesinden thread/limit/proxy/sifre butcesi degistirebilirsin.",
+                           size_hint_y=None, height=dp(18), font_size=sp(10),
+                           color=(0.5, 0.55, 0.6, 1)))
+        sc.add_widget(r)
+        return sc
+
+    # ---------- Keşif ----------
+    def _make_discovery_screen(self):
+        sc = Screen(name="disc")
+        r = BoxLayout(orientation="vertical", padding=dp(6), spacing=dp(4))
+        r.add_widget(Label(text="Kesif Durumu (Artex benzeri)", size_hint_y=None, height=dp(20),
+                           font_size=sp(13), color=(0.7, 0.9, 0.9, 1)))
+        self.disc_box = TextInput(text="Henuz tarama yok.", readonly=True, multiline=True,
+                                  font_size=sp(11), size_hint=(1, 1))
+        r.add_widget(self.disc_box)
         sc.add_widget(r)
         return sc
 
     # ---------- Ayarlar ----------
     def _make_settings_screen(self):
         sc = Screen(name="set")
-        r = BoxLayout(orientation="vertical", padding=dp(8), spacing=dp(6))
-        g = GridLayout(cols=4, spacing=dp(4), size_hint_y=None)
+        outer = BoxLayout(orientation="vertical", padding=dp(6), spacing=dp(6))
+        scroll = ScrollView()
+        g = GridLayout(cols=2, spacing=dp(4), size_hint_y=None)
+        g.bind(minimum_height=g.setter("height"))
         g.row_default_height = dp(34); g.row_force_default = True
-        g.height = dp(6 * 34 + 5 * 4 + 4)
+
         def fld(lbl, val):
-            g.add_widget(Label(text=lbl, font_size=sp(11)))
+            g.add_widget(Label(text=lbl, font_size=sp(11), halign="left"))
             ti = TextInput(text=str(val), multiline=False, font_size=sp(12))
             g.add_widget(ti); return ti
-        self.threads = fld("Threads", 6); self.maxreq = fld("Max istek", 1500)
-        self.maxsec = fld("Max saniye", 600); self.timeout = fld("Timeout", 15)
-        self.depth = fld("depth", 1); self.maxpages = fld("max_pages", 12)
-        self.maxpoints = fld("max_points", 20); self.skip = fld("Skip", "browser,tool")
-        self.proxy = fld("Proxy", ""); self.goal = fld("Goal", "")
-        self.minconf = fld("MinConf", ""); self.hideinfo = fld("HideInfo 0/1", 0)
-        r.add_widget(g)
-        self.btn_save = Button(text="AYARLARI KAYDET", size_hint_y=None, height=dp(40), font_size=sp(13))
+
+        g.add_widget(Label(text="Temel", font_size=sp(13), color=(0.3, 0.9, 0.9, 1),
+                           size_hint_y=None, height=dp(24)))
+        g.add_widget(Label(text="", size_hint_y=None, height=dp(24)))
+        self.threads = fld("Is parcacigi", 6)
+        self.maxreq = fld("Istek siniri", 1500)
+        self.maxsec = fld("Sure siniri (sn)", 600)
+        self.timeout = fld("Zaman asimi (sn)", 15)
+        self.depth = fld("Derinlik", 1)
+        self.maxpages = fld("Sayfa siniri", 12)
+        self.maxpoints = fld("Nokta siniri", 20)
+        self.skip = fld("Atlanan ajanlar", "")
+        self.proxy = fld("Proxy", "")
+        self.goal = fld("Hedef modu", "")
+        self.minconf = fld("Min guven", "")
+        self.hideinfo = fld("Bilgi gizle 0/1", 0)
+
+        g.add_widget(Label(text="Sifre denemesi", font_size=sp(13), color=(0.3, 0.9, 0.9, 1),
+                           size_hint_y=None, height=dp(24)))
+        g.add_widget(Label(text="", size_hint_y=None, height=dp(24)))
+        self.credmax = fld("Sifre butcesi", 100)
+        self.credbatch = fld("Multicall partisi", 25)
+        self.credorder = fld("Sira (spray/user)", "spray")
+        self.credword = fld("Kelime dosyasi", "")
+
+        g.add_widget(Label(text="Araclar (1 ac / 0 kapat)", font_size=sp(13), color=(0.3, 0.9, 0.9, 1),
+                           size_hint_y=None, height=dp(24)))
+        g.add_widget(Label(text="", size_hint_y=None, height=dp(24)))
+        self.t_wpscan = fld("wpscan", 1)
+        self.t_sqlmap = fld("sqlmap", 1)
+        self.t_dalfox = fld("dalfox", 1)
+        self.t_httpx = fld("httpx", 1)
+        self.t_browser = fld("Tarayici 0/1", 0)
+
+        scroll.add_widget(g)
+        outer.add_widget(scroll)
+        self.btn_save = Button(text="AYARLARI KAYDET", size_hint_y=None, height=dp(42), font_size=sp(13))
         self.btn_save.bind(on_release=self.on_save_settings)
-        r.add_widget(self.btn_save)
-        sc.add_widget(r)
+        outer.add_widget(self.btn_save)
+        sc.add_widget(outer)
         return sc
 
-    # ---------- Log ----------
+    # ---------- Akış ----------
     def _make_log_screen(self):
         sc = Screen(name="log")
         r = BoxLayout(orientation="vertical", padding=dp(6), spacing=dp(4))
         self.logbox = TextInput(text="", readonly=True, multiline=True, font_size=sp(11), size_hint=(1, 1))
         r.add_widget(self.logbox)
         hb = BoxLayout(size_hint_y=None, height=dp(38), spacing=dp(6))
-        b1 = Button(text="Log Kaydet", font_size=sp(12)); b1.bind(on_release=self.on_export_log)
+        b1 = Button(text="Log kaydet", font_size=sp(12)); b1.bind(on_release=self.on_export_log)
         b2 = Button(text="Temizle", font_size=sp(12)); b2.bind(on_release=self.on_clear_log)
         b3 = Button(text="Paylas", font_size=sp(12)); b3.bind(on_release=self.on_share_log)
         hb.add_widget(b1); hb.add_widget(b2); hb.add_widget(b3); r.add_widget(hb)
         sc.add_widget(r)
         return sc
 
-    # ---------- Sonuç ----------
+    # ---------- Bulgular ----------
     def _make_result_screen(self):
         sc = Screen(name="res")
         r = BoxLayout(orientation="vertical", padding=dp(6), spacing=dp(4))
         self.res_sum = Label(text="Henuz tarama yok.", size_hint_y=None, height=dp(44), font_size=sp(12))
         r.add_widget(self.res_sum)
-        self.res_box = TextInput(text="", readonly=True, multiline=True, font_size=sp(11), size_hint=(1, 1))
+        self.res_box = TextInput(text="", readonly=True, multiline=True, font_size=sp(11),
+                                 size_hint=(1, 1))
         r.add_widget(self.res_box)
         try:
             import wp_cards
-            bw = Button(text="WP Health / PTT", size_hint_y=None, height=dp(38), font_size=sp(12))
+            bw = Button(text="WP Saglik / PTT", size_hint_y=None, height=dp(38), font_size=sp(12))
             bw.bind(on_release=lambda *a: setattr(self.res_box, "text", wp_cards.cards_text()))
             r.add_widget(bw)
         except Exception:
             pass
-        b = Button(text="Son Raporu Kaydet", size_hint_y=None, height=dp(38), font_size=sp(12))
+        b = Button(text="Son raporu kaydet", size_hint_y=None, height=dp(38), font_size=sp(12))
         b.bind(on_release=self.on_show_report)
         r.add_widget(b)
         b2 = Button(text="Paylas", size_hint_y=None, height=dp(36), font_size=sp(12))
@@ -345,7 +409,12 @@ class Root(BoxLayout):
             for k, w in (("threads", self.threads), ("maxreq", self.maxreq), ("maxsec", self.maxsec),
                          ("timeout", self.timeout), ("depth", self.depth), ("maxpages", self.maxpages),
                          ("maxpoints", self.maxpoints), ("skip", self.skip), ("proxy", self.proxy),
-                         ("goal", self.goal), ("minconf", self.minconf), ("hideinfo", self.hideinfo)):
+                         ("goal", self.goal), ("minconf", self.minconf), ("hideinfo", self.hideinfo),
+                         ("credmax", self.credmax), ("credbatch", self.credbatch),
+                         ("credorder", self.credorder), ("credword", self.credword),
+                         ("t_wpscan", self.t_wpscan), ("t_sqlmap", self.t_sqlmap),
+                         ("t_dalfox", self.t_dalfox), ("t_httpx", self.t_httpx),
+                         ("t_browser", self.t_browser)):
                 if k in s: w.text = str(s[k])
         except Exception: pass
 
@@ -355,19 +424,45 @@ class Root(BoxLayout):
             "maxsec": self.maxsec.text, "timeout": self.timeout.text, "depth": self.depth.text,
             "maxpages": self.maxpages.text, "maxpoints": self.maxpoints.text, "skip": self.skip.text,
             "proxy": self.proxy.text, "goal": self.goal.text, "minconf": self.minconf.text,
-            "hideinfo": self.hideinfo.text,
+            "hideinfo": self.hideinfo.text, "credmax": self.credmax.text,
+            "credbatch": self.credbatch.text, "credorder": self.credorder.text,
+            "credword": self.credword.text, "t_wpscan": self.t_wpscan.text,
+            "t_sqlmap": self.t_sqlmap.text, "t_dalfox": self.t_dalfox.text,
+            "t_httpx": self.t_httpx.text, "t_browser": self.t_browser.text,
         }
 
     def on_save_settings(self, *a):
         save_settings(self._collect_settings())
         self.footer.text = "Ayarlar kaydedildi."
 
+    def _preset(self, mode):
+        if mode == "full":
+            self.threads.text = "8"; self.maxreq.text = "3000"; self.maxsec.text = "1200"
+            self.depth.text = "2"; self.maxpages.text = "40"; self.maxpoints.text = "70"
+            self.skip.text = ""; self.credmax.text = "100"; self.t_wpscan.text = "1"
+            self.t_sqlmap.text = "1"; self.t_dalfox.text = "1"; self.t_httpx.text = "1"
+        elif mode == "fast":
+            self.threads.text = "6"; self.maxreq.text = "600"; self.maxsec.text = "180"
+            self.depth.text = "1"; self.maxpages.text = "12"; self.maxpoints.text = "30"
+            self.skip.text = "browser,tool"; self.credmax.text = "50"
+        elif mode == "wp":
+            self.threads.text = "6"; self.maxreq.text = "1200"; self.maxsec.text = "600"
+            self.depth.text = "1"; self.maxpages.text = "25"; self.maxpoints.text = "40"
+            self.skip.text = "browser"; self.credmax.text = "200"
+            self.t_wpscan.text = "1"; self.t_sqlmap.text = "1"
+        elif mode == "cred":
+            self.threads.text = "4"; self.maxreq.text = "400"; self.maxsec.text = "600"
+            self.depth.text = "1"; self.maxpages.text = "8"; self.maxpoints.text = "20"
+            self.skip.text = "browser,tool"; self.credmax.text = "5000"
+            self.credorder.text = "spray"
+        self.footer.text = "Mod secildi: %s" % mode
+
     # ---------- aksiyonlar ----------
     def on_start(self, *a):
         if STATE.get("running"): return
         url = (self.url.text or "").strip()
         if not url:
-            self.footer.text = "URL bos!"; return
+            self.footer.text = "Adres bos!"; return
         save_settings(self._collect_settings())
         try: dw.STOP_EVENT.clear()
         except Exception: pass
@@ -376,11 +471,32 @@ class Root(BoxLayout):
                       "agent": "", "agent_idx": 0, "agent_total": 0, "action": "",
                       "start_ts": time.time()})
         LOGS.clear(); self._log_n = 0; self._res_filled = False
+
+        # yeni ayarlar -> ortam degiskenleri (darkwp do_scan bunlari okur)
+        def _env_num(k, v):
+            try: os.environ[k] = str(int(str(v).strip()))
+            except Exception: pass
+        _env_num("DARKWP_CRED_MAX", self.credmax.text)
+        _env_num("DARKWP_CRED_BATCH", self.credbatch.text)
+        _o = (self.credorder.text or "").strip()
+        if _o: os.environ["DARKWP_CRED_ORDER"] = _o
+        _w = (self.credword.text or "").strip()
+        if _w: os.environ["DARKWP_CRED_WORDLIST"] = _w
+        for k, w in (("DARKWP_NO_WPSCAN", self.t_wpscan), ("DARKWP_NO_SQLMAP", self.t_sqlmap),
+                     ("DARKWP_NO_DALFOX", self.t_dalfox), ("DARKWP_NO_HTTPX", self.t_httpx)):
+            try:
+                off = str(w.text).strip() in ("0", "false", "hayir", "no")
+                if off: os.environ[k] = "1"
+                elif k in os.environ: del os.environ[k]
+            except Exception: pass
+
         try: hide = str(self.hideinfo.text).strip() in ("1", "true", "evet", "yes")
         except Exception: hide = False
         mc = (self.minconf.text or "").strip().lower() or None
         gl = (self.goal.text or "").strip().lower() or None
         pl = (self.proxy.text or "").strip() or None
+        try: use_browser = str(self.t_browser.text).strip() in ("1", "true", "evet", "yes")
+        except Exception: use_browser = False
         cfg = {
             "url": url, "list": None, "header": None, "workers": 1,
             "threads": int(self.threads.text or 6), "timeout": int(self.timeout.text or 15),
@@ -389,8 +505,8 @@ class Root(BoxLayout):
             "max_requests": int(self.maxreq.text or 1500),
             "max_seconds": int(self.maxsec.text or 600),
             "jitter": 0, "proxy": None, "proxy_list": pl, "webhook": None, "exclude": None,
-            "epss": False, "skip": (self.skip.text or "browser,tool"),
-            "resume": False, "rediscover": False, "browser": False,
+            "epss": False, "skip": (self.skip.text or ""),
+            "resume": False, "rediscover": False, "browser": use_browser,
             "watch": 0, "autoinstall": False, "no_autoinstall": True,
             "goal": gl, "min_confidence": mc, "hide_info": hide,
         }
@@ -478,6 +594,7 @@ class Root(BoxLayout):
             self.lbl_stats.text = "Istek %s  ·  Bulgu %d  ·  Sizma %d  ·  Sure %02d:%02d" % (req, fnd, exp, mm, ss)
             self.dot.text = "● Calisiyor"; self.dot.color = (0.3, 0.9, 0.4, 1)
             self.footer.text = "Tarama suruyor..."
+            self._update_disc(bus)
         else:
             try: self.pbar.value = 100 if STATE.get("done") else self.pbar.value
             except Exception: pass
@@ -489,7 +606,7 @@ class Root(BoxLayout):
                 self.lbl_stage.text = "Tamamlandi (%100)"
                 self.dot.text = "● Bitti"; self.dot.color = (0.3, 0.9, 0.4, 1)
                 s = STATE.get("summary") or {}
-                txt = "Bulgu:%s Exploited:%s Risk:%s/100 Istek:%s" % (
+                txt = "Bulgu:%s  Sizma:%s  Risk:%s/100  Istek:%s" % (
                     s.get("count", 0), s.get("exploited", 0), s.get("risk", 0), s.get("reqs", 0))
                 self.footer.text = txt
                 self.lbl_stats.text = "Istek %s  ·  Bulgu %s  ·  Sizma %s" % (
@@ -500,13 +617,40 @@ class Root(BoxLayout):
                     lines = []
                     if bus:
                         for f in bus.findings[:200]:
-                            lines.append("[%s] %s | %s | %s" % (
+                            lines.append("[%s] %s\n     %s  (%s)" % (
                                 f.get("severity"), f.get("name"), f.get("url"), f.get("agent") or ""))
                     self.res_box.text = "\n".join(lines) if lines else "Bulgu yok."
+                    self._update_disc(bus)
             else:
                 self.dot.text = "● Hazir"; self.dot.color = (0.6, 0.65, 0.7, 1)
                 self.lbl_stage.text = "Hazir."
 
+    def _update_disc(self, bus):
+        try:
+            L = []
+            L.append("Asama: %s" % (STATE.get("phase") or "-"))
+            L.append("Ajan: %s (%s/%s)" % (STATE.get("agent") or "-",
+                                           STATE.get("agent_idx", 0), STATE.get("agent_total", 0)))
+            if bus:
+                ag = list((bus.data.get("coverage") or {}).get("agents") or [])
+                tek = list((bus.data.get("coverage") or {}).get("techniques") or [])
+                try: tot = len(getattr(bus, "_supervisor_agents", []) or [])
+                except Exception: tot = 0
+                L.append("Kapsama: %d/%d ajan  ·  teknik: %d" % (len(ag), tot, len(tek)))
+                L.append("Teknoloji: %s" % (", ".join(str(x) for x in (bus.data.get("tech") or [])[:8]) or "-"))
+                L.append("WAF: %s" % (bus.data.get("waf") or "yok"))
+                L.append("Nokta: %d  ·  Aday: %d  ·  Bulgu: %d" % (
+                    len(bus.points or []), len(bus.candidates or []), len(bus.findings or [])))
+                L.append("Alt alan adi: %d  ·  Acik port: %d  ·  Istek: %d" % (
+                    len(bus.data.get("subdomains") or []), len(bus.data.get("open_ports") or []),
+                    bus.req_count))
+                try:
+                    urls = list(bus.links or [])
+                    L.append("Link: %d" % len(urls))
+                except Exception: pass
+            self.disc_box.text = "\n".join(L)
+        except Exception:
+            pass
 
     def on_share_log(self, *a):
         try:
@@ -532,9 +676,10 @@ class Root(BoxLayout):
         except Exception as e:
             self.footer.text = "Paylas hata: " + str(e)[:80]
 
+
 class DarkWPApp(App):
     def build(self):
-        self.title = "DarkWP v21"
+        self.title = "DarkWP v25"
         try:
             return Root()
         except Exception:
