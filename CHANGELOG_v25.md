@@ -78,3 +78,8 @@ DARKWP_CRED_ORDER=user            # eski kullanici-bazli deneme sirasi
 - `ToolAgent.httpx()`: hedef + subdomain'leri `httpx -json` ile problar; canlı host'ları ve
   teknolojileri toplar (`bus.data["alive"]`, `bus.data["tech"]`), `DARKWP_NO_HTTPX=1` ile kapatılır.
 - Yardımcı: `_httpx_parse()` (JSON satırlarını dict'e çevirir).
+
+## 7) dalfox (XSS) entegrasyonu
+- dalfox v3.4.0 (aarch64-musl) kuruldu; `ToolAgent.dalfox()` aday noktalarda `dalfox scan -f jsonl -S` çalıştırır,
+  bulguları `dalfox XSS` (High, kesin) olarak yazar. `DARKWP_NO_DALFOX=1` ile kapatılır.
+- Yardımcı: `_dalfox_parse()` (jsonl → bulgu satırları, meta satırını eler).

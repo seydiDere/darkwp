@@ -1199,6 +1199,19 @@ class OpenAPIAgent(Agent):
             if cnt: bus.add_finding("OpenAPI/Swagger semasi","Info",url,f"{cnt} endpoint","",exploited=False,how="swagger",category="API"); total+=cnt
         if total: bus.log(C.BOLD+f"\n[A2d] OpenAPIAgent: toplam {total} endpoint"+C.W)
 
+def _dalfox_parse(out):
+    """dalfox -f jsonl ciktisindan bulgu satirlarini dondurur (yalnizca meta iceren satiri eler)."""
+    rows=[]
+    for line in (out or "").splitlines():
+        line=line.strip()
+        if not line: continue
+        try: j=json.loads(line)
+        except Exception: continue
+        if not isinstance(j,dict): continue
+        if list(j.keys())==["meta"]: continue
+        rows.append(j)
+    return rows
+
 def _httpx_parse(out):
     """httpx -json ciktisini dict listesine cevirir."""
     rows=[]
@@ -1222,7 +1235,7 @@ def _sqlmap_hit(out):
 class ToolAgent(Agent):
     name="ToolAgent"
     def discover(self,bus,http):
-        self.subfinder(bus); self.httpx(bus); self.wpscan(bus); self.nuclei(bus); self.sqlmap(bus)
+        self.subfinder(bus); self.httpx(bus); self.wpscan(bus); self.nuclei(bus); self.dalfox(bus); self.sqlmap(bus)
     def httpx(self,bus):
         exe=shutil.which("httpx")
         if not exe or os.environ.get("DARKWP_NO_HTTPX"): return
@@ -1311,6 +1324,31 @@ class ToolAgent(Agent):
                 bus.data["wp_users"]=us; bus.log("  wpscan kullanicilar: "+", ".join(sorted(us)[:10]))
         except Exception as e:
             bus.log_error("wpscan-parse",e)
+    def dalfox(self,bus):
+        exe=shutil.which("dalfox")
+        if not exe or os.environ.get("DARKWP_NO_DALFOX"): return
+        urls=[]
+        for q in (bus.points or []):
+            u=q.get("url")
+            if u and u not in urls:
+                urls.append(u)
+            if len(urls)>=4: break
+        if not urls: urls=[bus.target]
+        bus.log(C.BOLD+"\n[A*] ToolAgent: dalfox"+C.W)
+        try:
+            p=subprocess.run([exe,"scan",*urls,"-f","jsonl","-S","--no-color","--timeout","8"],
+                             capture_output=True,text=True,timeout=200)
+            rows=_dalfox_parse(p.stdout)
+            for j in rows:
+                d=j.get("data") if isinstance(j.get("data"),dict) else j
+                u=d.get("url") or j.get("url") or j.get("target") or bus.target
+                pay=d.get("payload") or j.get("payload") or j.get("poc") or ""
+                prm=d.get("param") or d.get("parameter") or ""
+                bus.add_finding("dalfox XSS","High",u,("param=%s payload=%s"%(prm,pay))[:200],
+                                exploited=True,confidence="kesin",how="dalfox",category="XSS")
+            if rows: bus.log("  dalfox: %d bulgu" % len(rows))
+        except Exception as e:
+            bus.log_error("dalfox",e)
     def _wp_merge(self,bus,j):
         try:
             wpd=bus.data.get("wp")

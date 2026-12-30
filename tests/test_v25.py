@@ -167,3 +167,14 @@ class TestHttpxParse(unittest.TestCase):
 
     def test_empty(self):
         self.assertEqual(dw._httpx_parse(""), [])
+
+
+class TestDalfoxParse(unittest.TestCase):
+    def test_parse_skips_meta(self):
+        out = '{"meta":{"findings_count":0}}\n{"url":"http://a","payload":"<script>"}'
+        rows = dw._dalfox_parse(out)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["payload"], "<script>")
+
+    def test_parse_garbage(self):
+        self.assertEqual(dw._dalfox_parse("not json\n\n"), [])
