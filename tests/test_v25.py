@@ -142,3 +142,17 @@ class TestWpscanMergeToWp(unittest.TestCase):
         self.assertEqual(wp["version"], "6.6.2")
         self.assertEqual(wp["plugins"]["elementor"], "3.24.4")
         self.assertIn("admin", wp["users"])
+
+
+class TestSqlmapParse(unittest.TestCase):
+    SAMPLE = ("sqlmap identified the following injection point(s) with a total of 53 HTTP(s) requests:\n"
+              "---\nParameter: id (GET)\n    Type: boolean-based blind\n    Payload: id=1 AND 1=1\n---\n")
+
+    def test_hit(self):
+        h = dw._sqlmap_hit(self.SAMPLE)
+        self.assertIsNotNone(h)
+        self.assertIn("Parameter: id (GET)", h)
+        self.assertIn("Type: boolean-based blind", h)
+
+    def test_no_hit(self):
+        self.assertIsNone(dw._sqlmap_hit("all tested parameters do not appear to be injectable"))

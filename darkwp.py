@@ -1196,6 +1196,15 @@ class OpenAPIAgent(Agent):
             if cnt: bus.add_finding("OpenAPI/Swagger semasi","Info",url,f"{cnt} endpoint","",exploited=False,how="swagger",category="API"); total+=cnt
         if total: bus.log(C.BOLD+f"\n[A2d] OpenAPIAgent: toplam {total} endpoint"+C.W)
 
+def _sqlmap_hit(out):
+    """sqlmap stdout'undan dogrulanmis SQLi ozetini (Parameter/Type) cikarir; yoksa None."""
+    low=(out or "").lower()
+    if ("is vulnerable" in low) or ("injection point" in low):
+        lines=[l.strip() for l in (out or "").splitlines() if l.strip()]
+        hit=" | ".join([l for l in lines if l.startswith("Parameter:") or l.startswith("Type:")][:4])
+        return hit or "injection point"
+    return None
+
 class ToolAgent(Agent):
     name="ToolAgent"
     def discover(self,bus,http):
@@ -1226,6 +1235,16 @@ class ToolAgent(Agent):
         if not os.path.exists(outfile): return
         try:
             j=json.load(open(outfile,encoding="utf-8"))
+            if isinstance(j,dict) and j.get("scan_aborted"):
+                _ab=str(j.get("scan_aborted","")).lower()
+                if ("database" in _ab) or ("update" in _ab):
+                    bus.log("  wpscan: veritabani guncelleniyor (--update)...")
+                    try: subprocess.run([exe,"--update"],capture_output=True,text=True,timeout=300)
+                    except Exception: pass
+                    try: subprocess.run(cmd,capture_output=True,text=True,timeout=300)
+                    except Exception: pass
+                    try: j=json.load(open(outfile,encoding="utf-8"))
+                    except Exception: j={}
             self._wp_merge(bus, j)
             ver=(j.get("version") or {})
             if ver.get("number"):
@@ -1285,13 +1304,12 @@ class ToolAgent(Agent):
                 pr=subprocess.run(cmd,capture_output=True,text=True,timeout=240)
                 out=(pr.stdout or "")
                 low=out.lower()
-                if "is vulnerable" in low or "injection point" in low:
-                    lines=[l.strip() for l in out.splitlines() if l.strip()]
-                    hit=" | ".join([l for l in lines if l.startswith("Parameter:") or l.startswith("Type:")][:4])
+                _hit=_sqlmap_hit(out)
+                if _hit:
                     bus.add_finding("sqlmap SQLi dogrulandi", "High", url,
-                                    (hit or "injection point")[:300], exploited=True,
+                                    _hit[:300], exploited=True,
                                     confidence="kesin", how="sqlmap", category="SQLi")
-                    bus.log("  sqlmap: "+ (hit or "SQLi")[:150])
+                    bus.log("  sqlmap: "+ _hit[:150])
             except Exception as e:
                 bus.log_error("sqlmap",e)
     def subfinder(self,bus):
