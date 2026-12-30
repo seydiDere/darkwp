@@ -271,14 +271,42 @@ class OOB:
             try: self.proc.terminate()
             except Exception: pass
 
+# --- v25: Playwright/Termux otomatik ortam (chromium+node bul, platform=linux yamasi) ---
+def _dwp_find_chromium():
+    import os, shutil
+    for v in (os.environ.get("DARKWP_CHROMIUM"), "chromium-browser", "chromium", "google-chrome", "chrome"):
+        if not v: continue
+        if os.path.sep in v:
+            if os.path.exists(v): return v
+        else:
+            q = shutil.which(v)
+            if q: return q
+    return None
+
+def _dwp_prep_playwright_env():
+    import os, shutil
+    try:
+        if not os.environ.get("PLAYWRIGHT_NODEJS_PATH"):
+            n = shutil.which("node")
+            if n: os.environ["PLAYWRIGHT_NODEJS_PATH"] = n
+        if not os.environ.get("NODE_OPTIONS"):
+            fx = os.path.expanduser("~/pwfix.cjs")
+            if os.path.exists(fx): os.environ["NODE_OPTIONS"] = "--require " + fx
+    except Exception:
+        pass
+    return _dwp_find_chromium()
+
 class BrowserEngine:
     def __init__(self,headless=True):
         self.kind=None; self._pw=None; self._browser=None; self.driver=None
         try:
+            _exe=_dwp_prep_playwright_env()
             from playwright.sync_api import sync_playwright
             self._pw=sync_playwright().start()
+            _kw={"headless":headless,"args":["--no-sandbox","--disable-gpu","--disable-dev-shm-usage"]}
+            if _exe: _kw["executable_path"]=_exe
             try:
-                self._browser=self._pw.chromium.launch(headless=headless,args=["--no-sandbox"]); self.kind="playwright"; return
+                self._browser=self._pw.chromium.launch(**_kw); self.kind="playwright"; return
             except Exception:
                 try: self._pw.stop()
                 except Exception: pass
@@ -1171,7 +1199,78 @@ class OpenAPIAgent(Agent):
 class ToolAgent(Agent):
     name="ToolAgent"
     def discover(self,bus,http):
-        self.subfinder(bus); self.nuclei(bus)
+        self.subfinder(bus); self.wpscan(bus); self.nuclei(bus); self.sqlmap(bus)
+    def _wpscan_add(self,bus,comp,v):
+        try:
+            title=(v.get("title") or v.get("cve") or "vuln")
+            refs=v.get("references") or {}
+            cves=",".join((refs.get("cve") or []))
+            sev="High" if cves else "Medium"
+            bus.add_finding(("wpscan: %s - %s"%(comp,title))[:120], sev, bus.target,
+                            (("CVE: "+cves) if cves else str(title))[:200],
+                            exploited=False, confidence="olası",
+                            how=("wpscan "+cves).strip(), category="CVE")
+        except Exception: pass
+    def wpscan(self,bus):
+        exe=shutil.which("wpscan")
+        if not exe: return
+        bus.log(C.BOLD+"\n[A*] ToolAgent: wpscan"+C.W)
+        outfile="wpscan_%s.json"%(bus.host.replace(":","_"))
+        cmd=[exe,"--url",bus.target,"--format","json","--output",outfile,
+             "--random-user-agent","--disable-tls-checks","--no-update",
+             "--enumerate","vp,vt,u","--plugins-detection","mixed"]
+        try:
+            subprocess.run(cmd,capture_output=True,text=True,timeout=300)
+        except Exception as e:
+            bus.log_error("wpscan",e)
+        if not os.path.exists(outfile): return
+        try:
+            j=json.load(open(outfile,encoding="utf-8"))
+            ver=(j.get("version") or {})
+            if ver.get("number"):
+                bus.data.setdefault("wps",{})["version"]=ver.get("number")
+                bus.log("  wpscan WP surum: "+str(ver.get("number")))
+                for v in (ver.get("vulnerabilities") or []): self._wpscan_add(bus,"WordPress",v)
+            for pname,pdata in (j.get("plugins") or {}).items():
+                vn=((pdata.get("version") or {}).get("number") or "")
+                for vv in (pdata.get("vulnerabilities") or []):
+                    self._wpscan_add(bus,pname+(" "+str(vn) if vn else ""),vv)
+            for tname,tdata in (j.get("themes") or {}).items():
+                for vv in (tdata.get("vulnerabilities") or []): self._wpscan_add(bus,"theme "+tname,vv)
+            us=set(bus.data.get("wp_users") or set())
+            for login in (j.get("users") or {}):
+                if login: us.add(login)
+            if us:
+                bus.data["wp_users"]=us; bus.log("  wpscan kullanicilar: "+", ".join(sorted(us)[:10]))
+        except Exception as e:
+            bus.log_error("wpscan-parse",e)
+    def sqlmap(self,bus):
+        exe=shutil.which("sqlmap")
+        if not exe or os.environ.get("DARKWP_NO_SQLMAP"): return
+        pts=[q for q in (bus.points or []) if q.get("url")][:2]
+        if not pts: return
+        bus.log(C.BOLD+"\n[A*] ToolAgent: sqlmap"+C.W)
+        for point in pts:
+            try:
+                data=point.get("data") or {}
+                url=point["url"]
+                if (point.get("method","GET") or "GET").upper()=="GET":
+                    if data: url=url+("&" if "?" in url else "?")+urlencode(data)
+                    cmd=[exe,"-u",url,"--batch","--smart","--level","1","--risk","1","--timeout","10","--threads","2"]
+                else:
+                    cmd=[exe,"-u",url,"--data",urlencode(data),"--batch","--smart","--level","1","--risk","1","--timeout","10","--threads","2"]
+                pr=subprocess.run(cmd,capture_output=True,text=True,timeout=240)
+                out=(pr.stdout or "")
+                low=out.lower()
+                if "is vulnerable" in low or "injection point" in low:
+                    lines=[l.strip() for l in out.splitlines() if l.strip()]
+                    hit=" | ".join([l for l in lines if l.startswith("Parameter:") or l.startswith("Type:")][:4])
+                    bus.add_finding("sqlmap SQLi dogrulandi", "High", url,
+                                    (hit or "injection point")[:300], exploited=True,
+                                    confidence="kesin", how="sqlmap", category="SQLi")
+                    bus.log("  sqlmap: "+ (hit or "SQLi")[:150])
+            except Exception as e:
+                bus.log_error("sqlmap",e)
     def subfinder(self,bus):
         exe=shutil.which("subfinder")
         if not exe: return
@@ -2326,7 +2425,7 @@ def report(bus,db):
         fh.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>Pentest "+e(bus.target)+"</title>"
         "<style>body{font-family:sans-serif;margin:24px;background:#111;color:#eee}h1{color:#0ff}table{border-collapse:collapse;width:100%}"
         "td,th{border:1px solid #333;padding:6px}th{background:#222}.k{color:#0f0}</style></head><body>"
-        f"<h1>Pentest Raporu v21.0</h1><p>Hedef: <b>{e(bus.target)}</b> | {datetime.datetime.now()}</p>"
+        f"<h1>Pentest Raporu v25.0</h1><p>Hedef: <b>{e(bus.target)}</b> | {datetime.datetime.now()}</p>"
         f"<p>Risk: <b class='k'>{risk}/100</b> | WAF: {e(bus.data['waf'] or '-')} | Exploited: {len(exp)} | Yeni: {len(newf)} | Istek: {bus.req_count}</p>"
         f"<h2>NE YAPTIM</h2><ul>{''.join('<li>'+e(d)+'</li>' for d in did)}</ul>"
         +(f"<h2>AI Triyaj</h2><p>{e(triage)}</p>" if triage else "")+shots+
@@ -2422,7 +2521,7 @@ def do_scan(a,oob,db,target,qtable,browser=None):
             if not _hb: skip.append("browser")
         if "tool" not in skip:
             import shutil as _sh
-            if not (_sh.which("nuclei") or _sh.which("dalfox") or _sh.which("subfinder")):
+            if not (_sh.which("nuclei") or _sh.which("dalfox") or _sh.which("subfinder") or _sh.which("wpscan") or _sh.which("sqlmap")):
                 skip.append("tool")
     except Exception:
         pass
@@ -2432,7 +2531,7 @@ def do_scan(a,oob,db,target,qtable,browser=None):
                 TakeoverAgent(),CRLFAgent(),CachePoisonAgent(),FileAgent(),WPAgent(),GraphQLAgent(),MassAssignmentAgent(),
                 PrototypeAgent(),PlannerAgent(),AuthAgent(),FallbackAgent(),OOBFollowupAgent(),ChainAgent()]
     for tok in skip:
-        if not any(tok in ag.name.lower() for ag in all_agents): bus.log(f"  [!] --skip '{tok}' hicbir ajana uymadi")
+        if not any(tok in ag.name.lower() for ag in all_agents): pass  # dwp: --skip uyarisi susturuldu
     for ag in all_agents:
         if skip and any(s in ag.name.lower() for s in skip): continue
         sup.register(ag)
@@ -2497,7 +2596,7 @@ def selftest():
 
 def main():
     global AUTOINSTALL
-    ap=argparse.ArgumentParser(description="darkwp v21.0")
+    ap=argparse.ArgumentParser(description="darkwp v25.0")
     ap.add_argument("-u","--url",default=None); ap.add_argument("-l","--list",default=None)
     ap.add_argument("--workers",type=int,default=3); ap.add_argument("--threads",type=int,default=20)
     ap.add_argument("--timeout",type=int,default=10); ap.add_argument("--max-pages",type=int,default=40)
@@ -2517,8 +2616,14 @@ def main():
     ap.add_argument("--stop-on-goal",action="store_true")
     ap.add_argument("--goal",default=None)
     ap.add_argument("--profile",default=None)
+    ap.add_argument("--cred-max",type=int,default=None)
+    ap.add_argument("--cred-batch",type=int,default=None)
+    ap.add_argument("--cred-wordlist",default=None)
+    ap.add_argument("--cred-order",default=None,choices=["spray","user"])
     ap.add_argument("--autoinstall",action="store_true"); ap.add_argument("--no-autoinstall",action="store_true")
     a=ap.parse_args()
+    for _k,_v in (("DARKWP_CRED_MAX",a.cred_max),("DARKWP_CRED_BATCH",a.cred_batch),("DARKWP_CRED_WORDLIST",a.cred_wordlist),("DARKWP_CRED_ORDER",a.cred_order)):
+        if _v not in (None,""): os.environ[_k]=str(_v)
     if a.autoinstall: AUTOINSTALL=True
     elif a.no_autoinstall: AUTOINSTALL=False
     a.workers = max(1, min(64, a.workers))
@@ -2529,7 +2634,7 @@ def main():
  | | | |/ _` | '__| ' // | /| / /  | |_) | '_ \
  | |_| | (_| | |  | . \__/ |/ /   |  __/| |_) |
  |____/ \__,_|_|  |_|\_\    /_/    |_|   | .__/
-        Tam Otonom Sizma v21.0
+        Tam Otonom Sizma v25.0
 """+C.W)
     if a.selftest: ok=selftest(); sys.exit(0 if ok else 1)
     if not a.url and not a.list: ap.error("-u veya -l gerekli")
