@@ -1221,13 +1221,17 @@ class ToolAgent(Agent):
                             how=("wpscan "+cves).strip(), category="CVE")
         except Exception: pass
     def wpscan(self,bus):
+        if os.environ.get("DARKWP_NO_WPSCAN"): return
         exe=shutil.which("wpscan")
         if not exe: return
         bus.log(C.BOLD+"\n[A*] ToolAgent: wpscan"+C.W)
         outfile="wpscan_%s.json"%(bus.host.replace(":","_"))
+        _enum=os.environ.get("DARKWP_WPSCAN_ENUM","vp,vt,u")
         cmd=[exe,"--url",bus.target,"--format","json","--output",outfile,
              "--random-user-agent","--disable-tls-checks","--no-update",
-             "--enumerate","vp,vt,u","--plugins-detection","mixed"]
+             "--enumerate",_enum,"--plugins-detection","mixed"]
+        _tok=os.environ.get("DARKWP_WPSCAN_TOKEN")
+        if _tok: cmd += ["--api-token", _tok]
         try:
             subprocess.run(cmd,capture_output=True,text=True,timeout=300)
         except Exception as e:
