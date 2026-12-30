@@ -156,3 +156,14 @@ class TestSqlmapParse(unittest.TestCase):
 
     def test_no_hit(self):
         self.assertIsNone(dw._sqlmap_hit("all tested parameters do not appear to be injectable"))
+
+
+class TestHttpxParse(unittest.TestCase):
+    def test_parse(self):
+        out = '{"url":"http://a","status_code":200,"tech":["PHP"]}\nnotjson\n{"url":"http://b"}'
+        rows = dw._httpx_parse(out)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["url"], "http://a")
+
+    def test_empty(self):
+        self.assertEqual(dw._httpx_parse(""), [])

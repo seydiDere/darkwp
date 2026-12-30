@@ -1199,6 +1199,17 @@ class OpenAPIAgent(Agent):
             if cnt: bus.add_finding("OpenAPI/Swagger semasi","Info",url,f"{cnt} endpoint","",exploited=False,how="swagger",category="API"); total+=cnt
         if total: bus.log(C.BOLD+f"\n[A2d] OpenAPIAgent: toplam {total} endpoint"+C.W)
 
+def _httpx_parse(out):
+    """httpx -json ciktisini dict listesine cevirir."""
+    rows=[]
+    for line in (out or "").splitlines():
+        try:
+            j=json.loads(line)
+        except Exception:
+            continue
+        if isinstance(j,dict): rows.append(j)
+    return rows
+
 def _sqlmap_hit(out):
     """sqlmap stdout'undan dogrulanmis SQLi ozetini (Parameter/Type) cikarir; yoksa None."""
     low=(out or "").lower()
@@ -1211,7 +1222,36 @@ def _sqlmap_hit(out):
 class ToolAgent(Agent):
     name="ToolAgent"
     def discover(self,bus,http):
-        self.subfinder(bus); self.wpscan(bus); self.nuclei(bus); self.sqlmap(bus)
+        self.subfinder(bus); self.httpx(bus); self.wpscan(bus); self.nuclei(bus); self.sqlmap(bus)
+    def httpx(self,bus):
+        exe=shutil.which("httpx")
+        if not exe or os.environ.get("DARKWP_NO_HTTPX"): return
+        bus.log(C.BOLD+"\n[A*] ToolAgent: httpx"+C.W)
+        targets=[bus.target]
+        for s in list(bus.data.get("subdomains") or [])[:20]:
+            if isinstance(s,str) and s:
+                targets.append(s if s.startswith("http") else "https://"+s)
+        targets=list(dict.fromkeys(targets))
+        try:
+            p=subprocess.run([exe,"-silent","-json","-sc","-cl","-title","-tech-detect","-timeout","8"],
+                             input="\n".join(targets),text=True,capture_output=True,timeout=150)
+            rows=_httpx_parse(p.stdout)
+            alive=[]
+            for j in rows:
+                u=j.get("url") or j.get("input")
+                if not u: continue
+                alive.append(u)
+                tech=[str(x) for x in (j.get("tech") or [])]
+                if tech:
+                    cur=set(str(x) for x in (bus.data.get("tech") or []))
+                    cur.update(tech); bus.data["tech"]=sorted(cur)
+            if alive:
+                bus.data["alive"]=alive
+                bus.add_finding("httpx: canli hedef", "Info", bus.target,
+                                "alive=%d / %d" % (len(alive), len(targets)), category="Recon")
+                bus.log("  httpx: %d/%d canli" % (len(alive), len(targets)))
+        except Exception as e:
+            bus.log_error("httpx",e)
     def _wpscan_add(self,bus,comp,v):
         try:
             title=(v.get("title") or v.get("cve") or "vuln")

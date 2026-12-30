@@ -73,3 +73,8 @@ DARKWP_WPSCAN_TOKEN="xxx"         # wpscan API token (eklenti CVE verisi)
 DARKWP_NO_SQLMAP=1                # sqlmap'i atla
 DARKWP_CRED_ORDER=user            # eski kullanici-bazli deneme sirasi
 ```
+
+## 6) httpx entegrasyonu (ToolAgent)
+- `ToolAgent.httpx()`: hedef + subdomain'leri `httpx -json` ile problar; canlı host'ları ve
+  teknolojileri toplar (`bus.data["alive"]`, `bus.data["tech"]`), `DARKWP_NO_HTTPX=1` ile kapatılır.
+- Yardımcı: `_httpx_parse()` (JSON satırlarını dict'e çevirir).
