@@ -83,3 +83,13 @@ DARKWP_CRED_ORDER=user            # eski kullanici-bazli deneme sirasi
 - dalfox v3.4.0 (aarch64-musl) kuruldu; `ToolAgent.dalfox()` aday noktalarda `dalfox scan -f jsonl -S` çalıştırır,
   bulguları `dalfox XSS` (High, kesin) olarak yazar. `DARKWP_NO_DALFOX=1` ile kapatılır.
 - Yardımcı: `_dalfox_parse()` (jsonl → bulgu satırları, meta satırını eler).
+
+## Artex'ten çıkarılan ilham → sonraki adım fikirleri (v26 adayları)
+- **Çift grafik geometrisi**: asset-graph (global truth) + exploration-graph (goal→intent→fact→finding→hint 血缘).
+  DarkWP'de attack_graph/PTT/coverage benzeri var; intent/fact/finding arasında typed edge'ler eklenebilir.
+- **Intent/frontier kuyruğu**: event-driven planner + claimNext; her worker tek intent.
+  DarkWP'de Supervisor ajan döngüsü var; intent kuyruğu+retry/atlanan intent raporu ile ayrıklaştırılabilir.
+- **worker-trace paylaşımı**: bir ajanın gözlemini (ör. bir header/param) diğerleri arayabilsin
+  → DarkWP'de `bus.share/shared` üstüne `search_traces(q)` eklenebilir.
+- **paylaşılan todolist + bağımlılık**: zincir adımlarını seri kuyruğa al, önkoşul fact gelince sıradakini çalıştır.
+- **开箱即用的 skill/markdown talimatları** (DarkWP tarafında "playbook" dosyaları) → ajanlar okur, öntanımlı akışlar kısıtlanır.
