@@ -48,6 +48,10 @@ class AutonomyAgent(Agent):
         elif goal in ("rce", "shell"):
             ok = any(k in names for k in ("rce", "command", "cmdi", "exec", "shell"))
             why = "exploited_names=" + names[:80]
+        elif goal in ("full", "full_compromise", "takeover", "compromise", "pwn"):
+            ok = (bool(bus.data.get("authenticated")) or bool(bus.data.get("wp_shell"))
+                  or bool(bus.data.get("wp_creds")) or any(k in names for k in ("rce", "shell", "exec", "cmdi", "takeover")))
+            why = "auth=%s shell=%s creds=%d" % (bool(bus.data.get("authenticated")), bool(bus.data.get("wp_shell")), len(bus.data.get("creds", [])))
         else:  # full_coverage / default
             ok = len(bus.findings) > 0 and bool(bus.points)
             why = "findings=%d points=%d" % (len(bus.findings), len(bus.points))
