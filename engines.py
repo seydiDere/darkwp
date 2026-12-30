@@ -61,6 +61,17 @@ stages: [vuln, exploit]
 overrides:
   skip: [browser, tool]
 ''',
+    "wpcred": '''name: wpcred
+description: WordPress kimlik odakli - wp tespit + wpscan kullanici + XML-RPC sifre + shell
+intensity: passive
+only: [ReconAgent, WPAgent, WPPluginAgent, ToolAgent, WPWeakCredAgent, WPShellAgent]
+overrides:
+  max_pages: 10
+  depth: 1
+  max_seconds: 900
+  max_requests: 600
+  skip: [browser]
+''',
 }
 
 AGENTS = [
@@ -73,7 +84,7 @@ AGENTS = [
     "AuthSessionAgent", "JWTDeepAgent", "ParamMinerAgent", "ApiDeepAgent", "ContentDiggerAgent",
     "PlannerGraphAgent", "BasicAuthAgent", "BlindXSSAgent", "CSRFAgent", "DefaultPanelAgent",
     "DeserializationAgent", "ExternalToolsAgent", "FileUploadAgent", "RaceConditionAgent",
-    "WPPluginAgent", "XXEOOBAgent", "AuthBypassDeepAgent", "AuthDiffAgent", "HPPAgent",
+    "WPPluginAgent", "WPWeakCredAgent", "WPLfiAgent", "WPShellAgent", "XXEOOBAgent", "AuthBypassDeepAgent", "AuthDiffAgent", "HPPAgent",
     "Log4ShellAgent", "NoSQLDeepAgent", "OAuthDeepAgent", "SSRFDeepAgent", "SmugglingAgent",
     "XXEDeepAgent", "DNSBruteAgent", "SourceMapAgent", "WaybackAgent", "ValidatorAgent",
     "AuthCrawlAgent", "MultiSessionIDORAgent", "SQLiChainAgent", "AttackChainAgent", "AutonomyAgent",

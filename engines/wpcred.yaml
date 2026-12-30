@@ -1,0 +1,10 @@
+name: wpcred
+description: WordPress kimlik odakli - wp tespit + wpscan kullanici + XML-RPC sifre + shell
+intensity: passive
+only: [ReconAgent, WPAgent, WPPluginAgent, ToolAgent, WPWeakCredAgent, WPShellAgent]
+overrides:
+  max_pages: 10
+  depth: 1
+  max_seconds: 900
+  max_requests: 600
+  skip: [browser]
