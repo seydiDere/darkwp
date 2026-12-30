@@ -2668,8 +2668,12 @@ def main():
     ap.add_argument("--cred-batch",type=int,default=None)
     ap.add_argument("--cred-wordlist",default=None)
     ap.add_argument("--cred-order",default=None,choices=["spray","user"])
+    ap.add_argument("--no-wpscan",action="store_true")
+    ap.add_argument("--no-sqlmap",action="store_true")
     ap.add_argument("--autoinstall",action="store_true"); ap.add_argument("--no-autoinstall",action="store_true")
     a=ap.parse_args()
+    if a.no_wpscan: os.environ["DARKWP_NO_WPSCAN"]="1"
+    if a.no_sqlmap: os.environ["DARKWP_NO_SQLMAP"]="1"
     for _k,_v in (("DARKWP_CRED_MAX",a.cred_max),("DARKWP_CRED_BATCH",a.cred_batch),("DARKWP_CRED_WORDLIST",a.cred_wordlist),("DARKWP_CRED_ORDER",a.cred_order)):
         if _v not in (None,""): os.environ[_k]=str(_v)
     if a.autoinstall: AUTOINSTALL=True
