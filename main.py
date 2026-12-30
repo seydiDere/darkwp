@@ -39,7 +39,7 @@ def _share_text(text, subject="DarkWP"):
         intent.putExtra(Intent.EXTRA_SUBJECT, String(subject))
         intent.putExtra(Intent.EXTRA_TEXT, String(str(text)[:12000]))
         intent.setType("text/plain")
-        chooser = Intent.createChooser(intent, cast("java.lang.CharSequence", String("Paylas")))
+        chooser = Intent.createChooser(intent, cast("java.lang.CharSequence", String("Paylaş")))
         activity.startActivity(chooser)
         return True
     except Exception:
@@ -227,7 +227,7 @@ class Root(BoxLayout):
         self.sm.add_widget(self._make_history_screen())
         self.add_widget(self.sm)
         self._build_tabs()
-        self.footer = Label(text="Hazir.", size_hint_y=None, height=dp(22), font_size=sp(12),
+        self.footer = Label(text="Hazır.", size_hint_y=None, height=dp(22), font_size=sp(12),
                             color=(0.6, 0.75, 0.75, 1))
         self.add_widget(self.footer)
         self._load_settings()
@@ -238,7 +238,7 @@ class Root(BoxLayout):
         h = BoxLayout(size_hint_y=None, height=dp(34), spacing=dp(6))
         t = Label(text="DARKWP v25", font_size=sp(18), color=(0.2, 0.9, 0.95, 1), halign="left")
         h.add_widget(t)
-        self.dot = Label(text="● Hazir", font_size=sp(12), color=(0.6, 0.65, 0.7, 1),
+        self.dot = Label(text="● Hazır", font_size=sp(12), color=(0.6, 0.65, 0.7, 1),
                          size_hint=(None, 1), width=dp(130), halign="right")
         h.add_widget(self.dot)
         self.add_widget(h)
@@ -246,8 +246,8 @@ class Root(BoxLayout):
     def _build_tabs(self):
         self.tabbar = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(3))
         self.tabs = {}
-        for key, label in (("scan", "Tara"), ("disc", "Kesif"), ("log", "Akis"),
-                           ("res", "Bulgular"), ("hist", "Gecmis"), ("set", "Ayarlar")):
+        for key, label in (("scan", "Tara"), ("disc", "Keşif"), ("log", "Akış"),
+                           ("res", "Bulgular"), ("hist", "Geçmiş"), ("set", "Ayarlar")):
             b = Button(text=label, font_size=sp(13))
             b.bind(on_release=lambda inst, k=key: self._tab(k))
             self.tabbar.add_widget(b)
@@ -274,10 +274,10 @@ class Root(BoxLayout):
                              size_hint_y=None, height=dp(42), font_size=sp(15))
         r.add_widget(self.url)
 
-        r.add_widget(Label(text="Hazir mod sec", size_hint_y=None, height=dp(16), font_size=sp(11),
+        r.add_widget(Label(text="Hazır mod sec", size_hint_y=None, height=dp(16), font_size=sp(11),
                            color=(0.6, 0.7, 0.75, 1)))
         chips = BoxLayout(size_hint_y=None, height=dp(32), spacing=dp(4))
-        for label, mode in (("Tam", "full"), ("Hizli", "fast"), ("WordPress", "wp"), ("Sifre", "cred")):
+        for label, mode in (("Tam", "full"), ("Hızlı", "fast"), ("WordPress", "wp"), ("Şifre", "cred")):
             b = Button(text=label, font_size=sp(11))
             b.bind(on_release=lambda inst, m=mode: self._preset(m))
             chips.add_widget(b)
@@ -285,23 +285,23 @@ class Root(BoxLayout):
 
         gchips = BoxLayout(size_hint_y=None, height=dp(30), spacing=dp(4))
         for glabel, gv in (("Hedef yok", ""), ("Admin", "admin_access"),
-                           ("RCE", "rce"), ("Tam ele gecir", "full_compromise")):
+                           ("RCE", "rce"), ("Tam ele geçir", "full_compromise")):
             gb = Button(text=glabel, font_size=sp(10))
             gb.bind(on_release=lambda inst, v=gv: self._set_goal(v))
             gchips.add_widget(gb)
         r.add_widget(gchips)
 
-        self.lbl_stage = Label(text="Hazir.", size_hint_y=None, height=dp(20), font_size=sp(13),
+        self.lbl_stage = Label(text="Hazır.", size_hint_y=None, height=dp(20), font_size=sp(13),
                                color=(0.7, 0.9, 0.9, 1))
         r.add_widget(self.lbl_stage)
         self.pbar = ProgressBar(max=100, value=0, size_hint_y=None, height=dp(14))
         r.add_widget(self.pbar)
         self.lbl_agent = Label(text="Ajan: -", size_hint_y=None, height=dp(18), font_size=sp(12))
         r.add_widget(self.lbl_agent)
-        self.lbl_action = Label(text="Islem: -", size_hint_y=None, height=dp(18), font_size=sp(11),
+        self.lbl_action = Label(text="İşlem: -", size_hint_y=None, height=dp(18), font_size=sp(11),
                                 color=(0.55, 0.75, 0.95, 1))
         r.add_widget(self.lbl_action)
-        self.lbl_stats = Label(text="Istek 0  ·  Bulgu 0  ·  Sizma 0  ·  Sure 00:00",
+        self.lbl_stats = Label(text="Istek 0  ·  Bulgu 0  ·  Sizma 0  ·  Süre 00:00",
                                size_hint_y=None, height=dp(18), font_size=sp(11))
         r.add_widget(self.lbl_stats)
         hb = BoxLayout(size_hint_y=None, height=dp(50), spacing=dp(8))
@@ -322,9 +322,9 @@ class Root(BoxLayout):
     def _make_discovery_screen(self):
         sc = Screen(name="disc")
         r = BoxLayout(orientation="vertical", padding=dp(6), spacing=dp(4))
-        r.add_widget(Label(text="Kesif Durumu (Artex benzeri)", size_hint_y=None, height=dp(20),
+        r.add_widget(Label(text="Keşif Durumu (Artex benzeri)", size_hint_y=None, height=dp(20),
                            font_size=sp(13), color=(0.7, 0.9, 0.9, 1)))
-        self.disc_box = TextInput(text="Henuz tarama yok.", readonly=True, multiline=True,
+        self.disc_box = TextInput(text="Henüz tarama yok.", readonly=True, multiline=True,
                                   font_size=sp(11), size_hint=(1, 1))
         r.add_widget(self.disc_box)
         sc.add_widget(r)
@@ -334,7 +334,7 @@ class Root(BoxLayout):
     def _make_history_screen(self):
         sc = Screen(name="hist")
         r = BoxLayout(orientation="vertical", padding=dp(6), spacing=dp(4))
-        r.add_widget(Label(text="Gecmis taramalar (SQLite)", size_hint_y=None, height=dp(18),
+        r.add_widget(Label(text="Geçmiş taramalar (SQLite)", size_hint_y=None, height=dp(18),
                            font_size=sp(12), color=(0.7, 0.9, 0.9, 1)))
         self.hist_box = TextInput(text="", readonly=True, multiline=True, font_size=sp(11),
                                   size_hint=(1, 1))
@@ -353,12 +353,12 @@ class Root(BoxLayout):
             import sqlite3
             dbp = os.path.join(BASE, "darkwp.sqlite3")
             if not os.path.exists(dbp):
-                self.hist_box.text = "Kayit yok (henuz tarama yapilmamis)."
+                self.hist_box.text = "Kayıt yok (henüz tarama yapılmamış)."
                 return
             con = sqlite3.connect(dbp)
             cur = con.execute("SELECT target, COUNT(*), SUM(exploited), MAX(last_seen) FROM findings GROUP BY target ORDER BY MAX(last_seen) DESC")
             for tgt, cnt, exp, last in cur.fetchall():
-                lines.append("%s\n   bulgu=%s  sizma=%s  son=%s" % (tgt, cnt, exp or 0, (last or "")[:16]))
+                lines.append("%s\n   bulgu=%s  sızma=%s  son=%s" % (tgt, cnt, exp or 0, (last or "")[:16]))
             con.close()
         except Exception as e:
             lines.append("Hata: " + str(e)[:120])
@@ -374,9 +374,9 @@ class Root(BoxLayout):
         if t:
             self.url.text = t
             self._tab("scan")
-            self.footer.text = "Son hedef yuklendi: " + t[:60]
+            self.footer.text = "Son hedef yüklendi: " + t[:60]
         else:
-            self.footer.text = "Kayitli hedef yok."
+            self.footer.text = "Kayıtlı hedef yok."
 
     # ---------- Ayarlar ----------
     def _make_settings_screen(self):
@@ -395,35 +395,35 @@ class Root(BoxLayout):
         g.add_widget(Label(text="Temel", font_size=sp(13), color=(0.3, 0.9, 0.9, 1),
                            size_hint_y=None, height=dp(24)))
         g.add_widget(Label(text="", size_hint_y=None, height=dp(24)))
-        self.threads = fld("Is parcacigi", 6)
-        self.maxreq = fld("Istek siniri", 1500)
-        self.maxsec = fld("Sure siniri (sn)", 600)
-        self.timeout = fld("Zaman asimi (sn)", 15)
+        self.threads = fld("İş parçacığı", 6)
+        self.maxreq = fld("İstek sınırı", 1500)
+        self.maxsec = fld("Süre siniri (sn)", 600)
+        self.timeout = fld("Zaman aşımı (sn)", 15)
         self.depth = fld("Derinlik", 1)
-        self.maxpages = fld("Sayfa siniri", 12)
-        self.maxpoints = fld("Nokta siniri", 20)
+        self.maxpages = fld("Sayfa sınırı", 12)
+        self.maxpoints = fld("Nokta sınırı", 20)
         self.skip = fld("Atlanan ajanlar", "")
         self.proxy = fld("Proxy", "")
         self.goal = fld("Hedef modu", "")
-        self.minconf = fld("Min guven", "")
+        self.minconf = fld("Min güven", "")
         self.hideinfo = fld("Bilgi gizle 0/1", 0)
 
-        g.add_widget(Label(text="Sifre denemesi", font_size=sp(13), color=(0.3, 0.9, 0.9, 1),
+        g.add_widget(Label(text="Şifre denemesi", font_size=sp(13), color=(0.3, 0.9, 0.9, 1),
                            size_hint_y=None, height=dp(24)))
         g.add_widget(Label(text="", size_hint_y=None, height=dp(24)))
-        self.credmax = fld("Sifre butcesi", 100)
+        self.credmax = fld("Şifre bütçesi", 100)
         self.credbatch = fld("Multicall partisi", 25)
-        self.credorder = fld("Sira (spray/user)", "spray")
-        self.credword = fld("Kelime dosyasi", "")
+        self.credorder = fld("Sıra (spray/user)", "spray")
+        self.credword = fld("Kelime dosyası", "")
 
-        g.add_widget(Label(text="Araclar (1 ac / 0 kapat)", font_size=sp(13), color=(0.3, 0.9, 0.9, 1),
+        g.add_widget(Label(text="Araçlar (1 ac / 0 kapat)", font_size=sp(13), color=(0.3, 0.9, 0.9, 1),
                            size_hint_y=None, height=dp(24)))
         g.add_widget(Label(text="", size_hint_y=None, height=dp(24)))
         self.t_wpscan = fld("wpscan", 1)
         self.t_sqlmap = fld("sqlmap", 1)
         self.t_dalfox = fld("dalfox", 1)
         self.t_httpx = fld("httpx", 1)
-        self.t_browser = fld("Tarayici 0/1", 0)
+        self.t_browser = fld("Tarayıcı 0/1", 0)
 
         scroll.add_widget(g)
         outer.add_widget(scroll)
@@ -442,7 +442,7 @@ class Root(BoxLayout):
         hb = BoxLayout(size_hint_y=None, height=dp(38), spacing=dp(6))
         b1 = Button(text="Log kaydet", font_size=sp(12)); b1.bind(on_release=self.on_export_log)
         b2 = Button(text="Temizle", font_size=sp(12)); b2.bind(on_release=self.on_clear_log)
-        b3 = Button(text="Paylas", font_size=sp(12)); b3.bind(on_release=self.on_share_log)
+        b3 = Button(text="Paylaş", font_size=sp(12)); b3.bind(on_release=self.on_share_log)
         hb.add_widget(b1); hb.add_widget(b2); hb.add_widget(b3); r.add_widget(hb)
         sc.add_widget(r)
         return sc
@@ -451,14 +451,14 @@ class Root(BoxLayout):
     def _make_result_screen(self):
         sc = Screen(name="res")
         r = BoxLayout(orientation="vertical", padding=dp(6), spacing=dp(4))
-        self.res_sum = Label(text="Henuz tarama yok.", size_hint_y=None, height=dp(44), font_size=sp(12))
+        self.res_sum = Label(text="Henüz tarama yok.", size_hint_y=None, height=dp(44), font_size=sp(12))
         r.add_widget(self.res_sum)
         self.res_box = TextInput(text="", readonly=True, multiline=True, font_size=sp(11),
                                  size_hint=(1, 1))
         r.add_widget(self.res_box)
         try:
             import wp_cards
-            bw = Button(text="WP Saglik / PTT", size_hint_y=None, height=dp(38), font_size=sp(12))
+            bw = Button(text="WP Sağlık / PTT", size_hint_y=None, height=dp(38), font_size=sp(12))
             bw.bind(on_release=lambda *a: setattr(self.res_box, "text", wp_cards.cards_text()))
             r.add_widget(bw)
         except Exception:
@@ -466,7 +466,7 @@ class Root(BoxLayout):
         b = Button(text="Son raporu kaydet", size_hint_y=None, height=dp(38), font_size=sp(12))
         b.bind(on_release=self.on_show_report)
         r.add_widget(b)
-        b2 = Button(text="Paylas", size_hint_y=None, height=dp(36), font_size=sp(12))
+        b2 = Button(text="Paylaş", size_hint_y=None, height=dp(36), font_size=sp(12))
         b2.bind(on_release=self.on_share_result)
         r.add_widget(b2)
         sc.add_widget(r)
@@ -534,14 +534,14 @@ class Root(BoxLayout):
             self.depth.text = "1"; self.maxpages.text = "8"; self.maxpoints.text = "20"
             self.skip.text = "browser,tool"; self.credmax.text = "5000"
             self.credorder.text = "spray"
-        self.footer.text = "Mod secildi: %s" % mode
+        self.footer.text = "Mod seçildi: %s" % mode
 
     # ---------- aksiyonlar ----------
     def on_start(self, *a):
         if STATE.get("running"): return
         url = (self.url.text or "").strip()
         if not url:
-            self.footer.text = "Adres bos!"; return
+            self.footer.text = "Adres boş!"; return
         save_settings(self._collect_settings())
         try: dw.STOP_EVENT.clear()
         except Exception: pass
@@ -589,7 +589,7 @@ class Root(BoxLayout):
             "watch": 0, "autoinstall": False, "no_autoinstall": True,
             "goal": gl, "min_confidence": mc, "hide_info": hide,
         }
-        self.footer.text = "Tarama basladi..."
+        self.footer.text = "Tarama başladı..."
         threading.Thread(target=run_scan, args=(cfg,), daemon=True).start()
 
     def on_stop(self, *a):
@@ -658,9 +658,9 @@ class Root(BoxLayout):
             else: pct = base
             try: self.pbar.value = max(0, min(100, pct))
             except Exception: pass
-            self.lbl_stage.text = "Araniyor%s  —  %s (%d%%)" % (dots, ph.upper(), int(pct))
+            self.lbl_stage.text = "Aranıyor%s  —  %s (%d%%)" % (dots, ph.upper(), int(pct))
             self.lbl_agent.text = "Ajan: %s  (%d/%d)" % (STATE.get("agent") or "-", ai, at)
-            self.lbl_action.text = "Islem: " + (STATE.get("action") or "-")
+            self.lbl_action.text = "İşlem: " + (STATE.get("action") or "-")
             req = 0; fnd = 0; exp = 0
             if bus:
                 try:
@@ -670,9 +670,9 @@ class Root(BoxLayout):
                 except Exception: pass
             el = int(time.time() - STATE.get("start_ts", time.time()))
             mm, ss = divmod(el, 60)
-            self.lbl_stats.text = "Istek %s  ·  Bulgu %d  ·  Sizma %d  ·  Sure %02d:%02d" % (req, fnd, exp, mm, ss)
+            self.lbl_stats.text = "Istek %s  ·  Bulgu %d  ·  Sizma %d  ·  Süre %02d:%02d" % (req, fnd, exp, mm, ss)
             self.dot.text = "● Calisiyor"; self.dot.color = (0.3, 0.9, 0.4, 1)
-            self.footer.text = "Tarama suruyor..."
+            self.footer.text = "Tarama sürüyor..."
             self._update_disc(bus)
         else:
             try: self.pbar.value = 100 if STATE.get("done") else self.pbar.value
@@ -682,7 +682,7 @@ class Root(BoxLayout):
                 self.dot.text = "● Hata"; self.dot.color = (0.95, 0.35, 0.35, 1)
                 self.footer.text = "Hata: " + str(STATE["error"])[:120]
             elif STATE.get("done"):
-                self.lbl_stage.text = "Tamamlandi (%100)"
+                self.lbl_stage.text = "Tamamlandı (%100)"
                 self.dot.text = "● Bitti"; self.dot.color = (0.3, 0.9, 0.4, 1)
                 s = STATE.get("summary") or {}
                 txt = "Bulgu:%s  Sizma:%s  Risk:%s/100  Istek:%s" % (
@@ -693,7 +693,7 @@ class Root(BoxLayout):
                 if not self._res_filled:
                     self._res_filled = True
                     _toast("Tarama bitti: %s bulgu, %s sizma" % (s.get("count", 0), s.get("exploited", 0)))
-                    self.res_sum.text = "Sonuc: " + txt
+                    self.res_sum.text = "Sonuç: " + txt
                     lines = []
                     if bus:
                         for f in bus.findings[:200]:
@@ -702,8 +702,8 @@ class Root(BoxLayout):
                     self.res_box.text = "\n".join(lines) if lines else "Bulgu yok."
                     self._update_disc(bus)
             else:
-                self.dot.text = "● Hazir"; self.dot.color = (0.6, 0.65, 0.7, 1)
-                self.lbl_stage.text = "Hazir."
+                self.dot.text = "● Hazır"; self.dot.color = (0.6, 0.65, 0.7, 1)
+                self.lbl_stage.text = "Hazır."
 
     def _update_disc(self, bus):
         try:
@@ -721,7 +721,7 @@ class Root(BoxLayout):
                 L.append("WAF: %s" % (bus.data.get("waf") or "yok"))
                 L.append("Nokta: %d  ·  Aday: %d  ·  Bulgu: %d" % (
                     len(bus.points or []), len(bus.candidates or []), len(bus.findings or [])))
-                L.append("Alt alan adi: %d  ·  Acik port: %d  ·  Istek: %d" % (
+                L.append("Alt alan adı: %d  ·  Açık port: %d  ·  Istek: %d" % (
                     len(bus.data.get("subdomains") or []), len(bus.data.get("open_ports") or []),
                     bus.req_count))
                 try:
@@ -736,25 +736,25 @@ class Root(BoxLayout):
         try:
             txt = "\n".join(LOGS[-200:])
             if _share_text(txt, "DarkWP Log"):
-                self.footer.text = "Paylasim acildi (log)"
+                self.footer.text = "Paylaşim acildi (log)"
             else:
                 out = os.path.join(self._export_dir(), "dwp_share_log.txt")
                 with open(out, "w", encoding="utf-8") as f: f.write(txt)
-                self.footer.text = "Paylas yok; dosya: " + out
+                self.footer.text = "Paylaş yok; dosya: " + out
         except Exception as e:
-            self.footer.text = "Paylas hata: " + str(e)[:80]
+            self.footer.text = "Paylaş hata: " + str(e)[:80]
 
     def on_share_result(self, *a):
         try:
             txt = (self.res_sum.text or "") + "\n\n" + (self.res_box.text or "")
             if _share_text(txt, "DarkWP Sonuc"):
-                self.footer.text = "Paylasim acildi (sonuc)"
+                self.footer.text = "Paylaşim acildi (sonuc)"
             else:
                 out = os.path.join(self._export_dir(), "dwp_share_result.txt")
                 with open(out, "w", encoding="utf-8") as f: f.write(txt)
-                self.footer.text = "Paylas yok; dosya: " + out
+                self.footer.text = "Paylaş yok; dosya: " + out
         except Exception as e:
-            self.footer.text = "Paylas hata: " + str(e)[:80]
+            self.footer.text = "Paylaş hata: " + str(e)[:80]
 
 
 class DarkWPApp(App):
