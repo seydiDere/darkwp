@@ -1310,7 +1310,6 @@ class ToolAgent(Agent):
                     cmd=[exe,"-u",url,"--data",urlencode(data),"--batch","--smart","--level","1","--risk","1","--timeout","10","--threads","2"]
                 pr=subprocess.run(cmd,capture_output=True,text=True,timeout=240)
                 out=(pr.stdout or "")
-                low=out.lower()
                 _hit=_sqlmap_hit(out)
                 if _hit:
                     bus.add_finding("sqlmap SQLi dogrulandi", "High", url,
