@@ -46,6 +46,18 @@ def _share_text(text, subject="DarkWP"):
         return False
 
 
+def _toast(msg):
+    try:
+        from jnius import autoclass
+        PythonActivity = autoclass("org.kivy.android.PythonActivity")
+        Toast = autoclass("android.widget.Toast")
+        String = autoclass("java.lang.String")
+        act = PythonActivity.mActivity
+        Toast.makeText(act, String(str(msg)[:200]), Toast.LENGTH_LONG).show()
+    except Exception:
+        pass
+
+
 SETTINGS_FILE = os.path.join(BASE, "ui_settings.json")
 
 LOGS = []
@@ -665,6 +677,7 @@ class Root(BoxLayout):
                     s.get("reqs", 0), s.get("count", 0), s.get("exploited", 0))
                 if not self._res_filled:
                     self._res_filled = True
+                    _toast("Tarama bitti: %s bulgu, %s sizma" % (s.get("count", 0), s.get("exploited", 0)))
                     self.res_sum.text = "Sonuc: " + txt
                     lines = []
                     if bus:
