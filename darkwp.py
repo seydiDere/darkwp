@@ -756,6 +756,9 @@ class Http:
                                     except Exception: pass
                     except Exception: pass
                     self.bus.log_error("requests",e)
+                    if attempt < 2:
+                        time.sleep(0.6*(attempt+1))
+                        continue
                     return self._urllib(url,method,params,data,hdrs,allow_redirects,timeout)
         return self._urllib(url,method,params,data,hdrs,allow_redirects,timeout)
     def _pick_proxies(self):
