@@ -2560,6 +2560,10 @@ def report(bus,db):
     if bus.webhook: notify(bus,risk,len(exp),cnt,len(newf))
     bus.log(f"\n{C.G}=== OZET: {bus.target} ==={C.W}")
     bus.log(f"  Bulgu:{len(bus.findings)} | Exploited:{len(exp)} | Yeni:{len(newf)} | Risk:{risk}/100 | Istek:{bus.req_count}")
+    try:
+        _tot=len(getattr(bus,"_supervisor_agents",[]) or []); _ran=len(bus.data["coverage"]["agents"])
+        if _tot: bus.log(f"  Kapsama: {_ran}/{_tot} ajan (%{100.0*_ran/_tot:.0f}) | teknik: {len(bus.data['coverage']['techniques'])}")
+    except Exception: pass
     for t in exp_sorted[:3]:
         bus.log(f"  {C.R}>>{C.W} [{t['severity']}] {t['name']} -> {t['url'][:70]}")
     bus.log(f"  {C.G}Raporlar: {md} | {hf} | {jf} | {sf}{C.W}")
