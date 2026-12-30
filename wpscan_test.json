@@ -1,0 +1,129 @@
+{
+  "banner": {
+    "description": "WordPress Security Scanner",
+    "version": "4.2.1",
+    "sponsor": "An Automattic endeavor"
+  },
+  "start_time": 1798644236,
+  "start_memory": 62263296,
+  "command_line": "wpscan --url https://www.rnwinery.co.il --format json --output wpscan_test.json --random-user-agent --disable-tls-checks --no-update --stealthy --enumerate u",
+  "hostname": "localhost",
+  "target_url": "https://www.rnwinery.co.il/",
+  "target_ip": "104.21.58.216",
+  "effective_url": "https://www.rnwinery.co.il/",
+  "interesting_findings": [
+    {
+      "url": "https://www.rnwinery.co.il/",
+      "to_s": "Headers",
+      "type": "headers",
+      "found_by": "Headers (Passive Detection)",
+      "confidence": 100,
+      "confirmed_by": {
+
+      },
+      "references": {
+
+      },
+      "interesting_entries": [
+        "server: cloudflare",
+        "alt-svc: h3=\":443\"; ma=86400",
+        "report-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://b.nel.cloudflare.com/report?s=v2%3AC2sdz2FT7TXHKTCkAjfXZGW0Py83%2FOdOt0FsR6ME1AZSNjlMzKU4NgV5PE6euwsj3gcteLO2iE9gx5Dkf109syLK96CTmjfs2UDhX9JoEJ3xacuxdhJ2x1AeLCvLHKzGzdG5634%3D\"}]}",
+        "cf-cache-status: DYNAMIC",
+        "nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "cf-ray: a7220c49f8b12471-ADB"
+      ]
+    }
+  ],
+  "version": {
+    "number": "6.6.2",
+    "release_date": "2024-09-10",
+    "status": "insecure",
+    "found_by": "Rss Generator (Passive Detection)",
+    "confidence": 80,
+    "interesting_entries": [
+      "https://www.rnwinery.co.il/feed/, <generator>https://wordpress.org/?v=6.6.2</generator>"
+    ],
+    "confirmed_by": {
+
+    },
+    "vulnerabilities": [
+
+    ]
+  },
+  "main_theme": {
+    "slug": "rnwinery-new",
+    "location": "https://www.rnwinery.co.il/wp-content/themes/rnwinery-new/",
+    "latest_version": null,
+    "last_updated": null,
+    "last_updated_relative": null,
+    "last_updated_source": null,
+    "active_installs": null,
+    "outdated": false,
+    "readme_url": null,
+    "directory_listing": false,
+    "error_log_url": null,
+    "style_url": "https://www.rnwinery.co.il/wp-content/cache/min/1/wp-content/themes/rnwinery-new/style.css?ver=1798394038",
+    "style_name": null,
+    "style_uri": null,
+    "description": null,
+    "author": null,
+    "author_uri": null,
+    "template": null,
+    "license": null,
+    "license_uri": null,
+    "tags": null,
+    "text_domain": null,
+    "found_by": "Css Style In Homepage (Passive Detection)",
+    "confidence": 70,
+    "interesting_entries": [
+
+    ],
+    "confirmed_by": {
+
+    },
+    "vulnerabilities": [
+
+    ],
+    "version": null,
+    "parents": [
+
+    ]
+  },
+  "users": {
+    "sitemanagerachordrnwinery": {
+      "id": null,
+      "found_by": "Rss Generator (Passive Detection)",
+      "confidence": 50,
+      "interesting_entries": [
+
+      ],
+      "confirmed_by": {
+
+      }
+    }
+  },
+  "vuln_api": {
+    "error": "No WPScan API Token given, as a result vulnerability data has not been output.\nYou can get a free API token with 25 daily requests by registering at https://wpscan.com/register"
+  },
+  "stop_time": 1798644246,
+  "elapsed": 10,
+  "requests_done": 10,
+  "cached_requests": 4,
+  "response_status_codes": {
+    "200": 7,
+    "404": 3
+  },
+  "response_status_codes_warning": false,
+  "response_status_codes_warnings": [
+
+  ],
+  "truncated_responses": [
+
+  ],
+  "data_sent": 2787,
+  "data_sent_humanised": "2.722 KB",
+  "data_received": 577490,
+  "data_received_humanised": "563.955 KB",
+  "used_memory": 189468672,
+  "used_memory_humanised": "180.691 MB"
+}

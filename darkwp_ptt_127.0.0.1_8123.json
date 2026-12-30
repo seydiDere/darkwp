@@ -1,0 +1,123 @@
+{
+  "host": "127.0.0.1_8123",
+  "created": "2026-12-30T18:17:10",
+  "updated": "2026-12-30T18:17:25",
+  "revision": 3,
+  "tasks": [
+    {
+      "id": "T1",
+      "type": "discover",
+      "title": "recon + crawl",
+      "status": "done",
+      "attempts": 2,
+      "evidence": [
+        "links=313 points=0"
+      ],
+      "deps": [],
+      "note": "",
+      "updated": "2026-12-30T18:17:12"
+    },
+    {
+      "id": "T2",
+      "type": "enumerate",
+      "title": "endpoint + parametre kesfi",
+      "status": "done",
+      "attempts": 1,
+      "evidence": [
+        "links=313 points=0",
+        "candidates=4"
+      ],
+      "deps": [],
+      "note": "",
+      "updated": "2026-12-30T18:17:12"
+    },
+    {
+      "id": "T3",
+      "type": "test",
+      "title": "vuln testleri",
+      "status": "done",
+      "attempts": 1,
+      "evidence": [
+        "findings=7 verified=4"
+      ],
+      "deps": [],
+      "note": "",
+      "updated": "2026-12-30T18:17:12"
+    },
+    {
+      "id": "T4",
+      "type": "exploit",
+      "title": "somuru zinciri",
+      "status": "blocked",
+      "attempts": 1,
+      "evidence": [
+        "exploited=0"
+      ],
+      "deps": [],
+      "note": "kanit yok",
+      "updated": "2026-12-30T18:17:12"
+    },
+    {
+      "id": "T5",
+      "type": "verify",
+      "title": "kanit dogrulama",
+      "status": "done",
+      "attempts": 1,
+      "evidence": [
+        "verified=4/7"
+      ],
+      "deps": [],
+      "note": "",
+      "updated": "2026-12-30T18:17:12"
+    },
+    {
+      "id": "T6",
+      "type": "recover",
+      "title": "hata toparlama",
+      "status": "blocked",
+      "attempts": 1,
+      "evidence": [
+        "errors=2"
+      ],
+      "deps": [],
+      "note": "kanit yok",
+      "updated": "2026-12-30T18:17:12"
+    },
+    {
+      "id": "T7",
+      "type": "discover",
+      "title": "Dosya ve dizin kesfini derinlestir",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "SimpleHTTP sunucusu tum dosyalari listeliyor; sample_links'te .bak, .log, .json, .py ve rapor dosyalari var. Dizin listeleme ve yaygin yedek/uzanti varyasyonlariyla daha fazla kaynak dosya bulunabilir",
+      "updated": "2026-12-30T18:17:25",
+      "src": "ai"
+    },
+    {
+      "id": "T8",
+      "type": "enumerate",
+      "title": "Kaynak kod ve yedek dosyalari incele",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "main.py.bak26, main.py.bak28, wp_cards.py, fix_m1.py gibi dosyalar uygulama mantigi, gizli anahtarlar veya kimlik bilgileri icerebilir; bunlar sonraki testler icin degerli girdi saglar.",
+      "updated": "2026-12-30T18:17:25",
+      "src": "ai"
+    },
+    {
+      "id": "T9",
+      "type": "test",
+      "title": "Guvenlik basliklari ve sunucu yapilandirmasini dogrula",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "Eksik 6 guvenlik basligi ve Server ifsasi bulundu; bunlarin hangi yanitlarda eksik oldugunu netlestirmek rapor kalitesini artirir.",
+      "updated": "2026-12-30T18:17:25",
+      "src": "ai"
+    }
+  ]
+}

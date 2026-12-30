@@ -1,0 +1,20 @@
+== OVERNIGHT START 2026-12-30 01:07:42
+===== ROUND 1 01:07:42
+[r1] wp-json users (5): ['david-rnwinery', 'noa-rnwinery', 'rnwinerymanager', 'sitemanagerachordrnwinery', 'managerseo']
+ [cred] kullanici=8 sifre=49 | xmlrpc=kapali
+ [cred] login-url: https://www.rnwinery.co.il/rnwinerymanager/ (2 aday)
+ [cred] 330 deneme - zayif sifre bulunamadi
+[r1] CREDS: None
+===== ROUND 2 01:35:26
+[r2] wp-json users (5): ['david-rnwinery', 'noa-rnwinery', 'rnwinerymanager', 'sitemanagerachordrnwinery', 'managerseo']
+ [cred] kullanici=8 sifre=49 | xmlrpc=kapali
+ [cred] login-url: https://www.rnwinery.co.il/rnwinerymanager/ (2 aday)
+ [cred] 330 deneme - zayif sifre bulunamadi
+[r2] CREDS: None
+===== ROUND 3 02:02:55
+[r3] wp-json users (5): ['david-rnwinery', 'noa-rnwinery', 'rnwinerymanager', 'sitemanagerachordrnwinery', 'managerseo']
+ [cred] kullanici=8 sifre=49 | xmlrpc=kapali
+ [cred] login-url: https://www.rnwinery.co.il/rnwinerymanager/ (2 aday)
+ [cred] 330 deneme - zayif sifre bulunamadi
+[r3] CREDS: None
+== OVERNIGHT DONE 2026-12-30 02:30:28

@@ -1,0 +1,434 @@
+{
+  "target": "https://www.rnwinery.co.il",
+  "generated": 1798615958.5287383,
+  "findings": [
+    {
+      "name": "Server ifsasi",
+      "severity": "Low",
+      "category": "Info",
+      "url": "https://www.rnwinery.co.il",
+      "agent": "ReconAgent",
+      "exploited": false,
+      "confidence": "spekülatif",
+      "verification": []
+    },
+    {
+      "name": "Eksik Guvenlik Basliklari (5 adet)",
+      "severity": "Medium",
+      "category": "Headers",
+      "url": "https://www.rnwinery.co.il",
+      "agent": "ReconAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "xmlrpc.php acik",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il",
+      "agent": "WPAgent",
+      "exploited": false,
+      "confidence": "spekülatif",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: contact-form-7",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/contact-form-7/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: woocommerce",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/woocommerce/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: elementor",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/elementor/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: akismet",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/akismet/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: wordpress-seo",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/wordpress-seo/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: wordfence",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/wordfence/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: all-in-one-seo-pack",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/all-in-one-seo-pack/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: really-simple-ssl",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/really-simple-ssl/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: jetpack",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/jetpack/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: wp-super-cache",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/wp-super-cache/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: duplicator",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/duplicator/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "WordPress eklentisi: updraftplus",
+      "severity": "Low",
+      "category": "WP",
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/updraftplus/readme.txt",
+      "agent": "WPPluginAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "Yedek/ek dosya acik",
+      "severity": "Medium",
+      "category": "Files",
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.bak",
+      "agent": "ContentDiggerAgent",
+      "exploited": true,
+      "confidence": "kesin",
+      "verification": []
+    },
+    {
+      "name": "Yedek/ek dosya acik",
+      "severity": "Medium",
+      "category": "Files",
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.old",
+      "agent": "ContentDiggerAgent",
+      "exploited": true,
+      "confidence": "kesin",
+      "verification": []
+    },
+    {
+      "name": "Yedek/ek dosya acik",
+      "severity": "Medium",
+      "category": "Files",
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php~",
+      "agent": "ContentDiggerAgent",
+      "exploited": true,
+      "confidence": "kesin",
+      "verification": []
+    },
+    {
+      "name": "Yedek/ek dosya acik",
+      "severity": "Medium",
+      "category": "Files",
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.save",
+      "agent": "ContentDiggerAgent",
+      "exploited": true,
+      "confidence": "kesin",
+      "verification": []
+    },
+    {
+      "name": "Yedek/ek dosya acik",
+      "severity": "Medium",
+      "category": "Files",
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.swp",
+      "agent": "ContentDiggerAgent",
+      "exploited": true,
+      "confidence": "kesin",
+      "verification": []
+    },
+    {
+      "name": "Yedek/ek dosya acik",
+      "severity": "Medium",
+      "category": "Files",
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.txt",
+      "agent": "ContentDiggerAgent",
+      "exploited": true,
+      "confidence": "kesin",
+      "verification": []
+    },
+    {
+      "name": "Yedek/ek dosya acik",
+      "severity": "Medium",
+      "category": "Files",
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.orig",
+      "agent": "ContentDiggerAgent",
+      "exploited": true,
+      "confidence": "kesin",
+      "verification": []
+    }
+  ],
+  "endpoints": [
+    {
+      "url": "https://www.rnwinery.co.il",
+      "findings": 3,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/contact-form-7/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/woocommerce/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/elementor/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/akismet/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/wordpress-seo/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/wordfence/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/all-in-one-seo-pack/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/really-simple-ssl/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/jetpack/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/wp-super-cache/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/duplicator/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-content/plugins/updraftplus/readme.txt",
+      "findings": 1,
+      "exploited": 0
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.bak",
+      "findings": 1,
+      "exploited": 1
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.old",
+      "findings": 1,
+      "exploited": 1
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php~",
+      "findings": 1,
+      "exploited": 1
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.save",
+      "findings": 1,
+      "exploited": 1
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.swp",
+      "findings": 1,
+      "exploited": 1
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.txt",
+      "findings": 1,
+      "exploited": 1
+    },
+    {
+      "url": "https://www.rnwinery.co.il/wp-admin/admin-ajax.php.orig",
+      "findings": 1,
+      "exploited": 1
+    }
+  ],
+  "creds": [],
+  "backdoors": [],
+  "wp": {
+    "version": null,
+    "users": [],
+    "plugins": {},
+    "themes": {}
+  },
+  "sensitive": {
+    "credit_card": [],
+    "iban": [],
+    "tckn": [],
+    "email": [],
+    "aws_key": [],
+    "jwt": []
+  },
+  "edges": [
+    {
+      "from": "cat:Info",
+      "to": "url:https://www.rnwinery.co.il"
+    },
+    {
+      "from": "cat:Headers",
+      "to": "url:https://www.rnwinery.co.il"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/contact-form-7/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/woocommerce/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/elementor/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/akismet/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/wordpress-seo/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/wordfence/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/all-in-one-seo-pack/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/really-simple-ssl/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/jetpack/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/wp-super-cache/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/duplicator/readme.txt"
+    },
+    {
+      "from": "cat:WP",
+      "to": "url:https://www.rnwinery.co.il/wp-content/plugins/updraftplus/readme.txt"
+    },
+    {
+      "from": "cat:Files",
+      "to": "url:https://www.rnwinery.co.il/wp-admin/admin-ajax.php.bak"
+    },
+    {
+      "from": "cat:Files",
+      "to": "url:https://www.rnwinery.co.il/wp-admin/admin-ajax.php.old"
+    },
+    {
+      "from": "cat:Files",
+      "to": "url:https://www.rnwinery.co.il/wp-admin/admin-ajax.php~"
+    },
+    {
+      "from": "cat:Files",
+      "to": "url:https://www.rnwinery.co.il/wp-admin/admin-ajax.php.save"
+    },
+    {
+      "from": "cat:Files",
+      "to": "url:https://www.rnwinery.co.il/wp-admin/admin-ajax.php.swp"
+    },
+    {
+      "from": "cat:Files",
+      "to": "url:https://www.rnwinery.co.il/wp-admin/admin-ajax.php.txt"
+    },
+    {
+      "from": "cat:Files",
+      "to": "url:https://www.rnwinery.co.il/wp-admin/admin-ajax.php.orig"
+    }
+  ]
+}

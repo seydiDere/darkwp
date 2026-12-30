@@ -1,0 +1,9 @@
+{
+  "banner": {
+    "description": "WordPress Security Scanner",
+    "version": "4.2.1",
+    "sponsor": "An Automattic endeavor"
+  },
+  "scan_aborted": "Update required, you can not run a scan if a database file is missing.",
+  "target_url": "http://127.0.0.1:8123/"
+}

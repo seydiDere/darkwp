@@ -22,26 +22,60 @@
   },
   "https://www.birhayalinpesinde.com": {
     "target": "https://www.birhayalinpesinde.com",
-    "ts": 1798544913.4804747,
+    "ts": 1798559799.9163148,
+    "tech": [],
+    "waf": null,
+    "open_ports": [],
+    "authenticated": false,
+    "findings": 0,
+    "exploited": 0,
+    "creds": 0,
+    "categories": []
+  },
+  "https://www.rnwinery.co.il": {
+    "target": "https://www.rnwinery.co.il",
+    "ts": 1798615729.4785507,
     "tech": [
-      "X-Powered-By=PHP/7.4.33",
+      "Server=cloudflare",
+      "WordPress"
+    ],
+    "waf": "Cloudflare",
+    "open_ports": [
+      80,
+      443,
+      8443
+    ],
+    "authenticated": false,
+    "findings": 22,
+    "exploited": 7,
+    "creds": 0,
+    "categories": [
+      "Files",
+      "Headers",
+      "Info",
+      "WP"
+    ]
+  },
+  "http://127.0.0.1:8123": {
+    "target": "http://127.0.0.1:8123",
+    "ts": 1798643831.0665417,
+    "tech": [
+      "Server=SimpleHTTP/0.6 Python/3.14.11",
       "WordPress"
     ],
     "waf": null,
     "open_ports": [
-      21,
-      80,
-      110,
-      143,
-      443
+      5432
     ],
     "authenticated": false,
-    "findings": 3,
-    "exploited": 1,
+    "findings": 4,
+    "exploited": 0,
     "creds": 0,
     "categories": [
       "Headers",
-      "WP"
+      "Info",
+      "Ports",
+      "Recon"
     ]
   }
 }

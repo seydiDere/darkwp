@@ -1,1 +1,1 @@
-{"template": {"plays": 16, "wins": 0}, "sqli": {"plays": 1, "wins": 1}, "xss": {"plays": 1, "wins": 0}, "redirect": {"plays": 2, "wins": 0}, "paramdeep": {"plays": 40, "wins": 0}}
+{"template": {"plays": 28, "wins": 0}, "sqli": {"plays": 1, "wins": 1}, "xss": {"plays": 1, "wins": 0}, "redirect": {"plays": 2, "wins": 0}, "paramdeep": {"plays": 80, "wins": 0}, "file": {"plays": 30, "wins": 1}, "authbypass": {"plays": 1, "wins": 0}, "digfile": {"plays": 7, "wins": 7}}

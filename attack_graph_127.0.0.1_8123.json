@@ -1,0 +1,92 @@
+{
+  "target": "http://127.0.0.1:8123",
+  "generated": 1798643831.2642424,
+  "findings": [
+    {
+      "name": "Server ifsasi",
+      "severity": "Low",
+      "category": "Info",
+      "url": "http://127.0.0.1:8123",
+      "agent": "ReconAgent",
+      "exploited": false,
+      "confidence": "spekülatif",
+      "verification": []
+    },
+    {
+      "name": "Hassas portlar acik",
+      "severity": "Medium",
+      "category": "Ports",
+      "url": "http://127.0.0.1:8123",
+      "agent": "ReconAgent",
+      "exploited": false,
+      "confidence": "spekülatif",
+      "verification": []
+    },
+    {
+      "name": "Eksik Guvenlik Basliklari (6 adet)",
+      "severity": "Medium",
+      "category": "Headers",
+      "url": "http://127.0.0.1:8123",
+      "agent": "ReconAgent",
+      "exploited": false,
+      "confidence": "olası",
+      "verification": []
+    },
+    {
+      "name": "Form sonrasi akis/URL degisti",
+      "severity": "Info",
+      "category": "Recon",
+      "url": "http://127.0.0.1:8123/",
+      "agent": "FlowAgent",
+      "exploited": false,
+      "confidence": "spekülatif",
+      "verification": []
+    }
+  ],
+  "endpoints": [
+    {
+      "url": "http://127.0.0.1:8123",
+      "findings": 3,
+      "exploited": 0
+    },
+    {
+      "url": "http://127.0.0.1:8123/",
+      "findings": 1,
+      "exploited": 0
+    }
+  ],
+  "creds": [],
+  "backdoors": [],
+  "wp": {
+    "version": null,
+    "users": [],
+    "plugins": {},
+    "themes": {}
+  },
+  "sensitive": {
+    "credit_card": [],
+    "iban": [],
+    "tckn": [],
+    "email": [],
+    "aws_key": [],
+    "jwt": []
+  },
+  "edges": [
+    {
+      "from": "cat:Info",
+      "to": "url:http://127.0.0.1:8123"
+    },
+    {
+      "from": "cat:Ports",
+      "to": "url:http://127.0.0.1:8123"
+    },
+    {
+      "from": "cat:Headers",
+      "to": "url:http://127.0.0.1:8123"
+    },
+    {
+      "from": "cat:Recon",
+      "to": "url:http://127.0.0.1:8123/"
+    }
+  ]
+}

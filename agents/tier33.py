@@ -52,6 +52,10 @@ class VhostAgent(Agent):
             return
         blen = len(b.text or "")
         bstat = b.status_code
+        ctrl = http.request(base + "/", headers={"Host": "dwpctrl-x9.invalid"},
+                            timeout=10, allow_redirects=False)
+        clen = len(ctrl.text or "") if ctrl is not None else -1
+        cstat = ctrl.status_code if ctrl is not None else -1
         for c in sorted(self.CAND)[:22]:
             vh = c + "." + dom
             try:
@@ -60,14 +64,18 @@ class VhostAgent(Agent):
                 continue
             if not r or r.status_code >= 500:
                 continue
-            if r.status_code == bstat and abs(len(r.text or "") - blen) <= 20:
+            ln = len(r.text or "")
+            if ln < 150:
+                continue
+            if r.status_code == bstat and abs(ln - blen) <= 20:
+                continue
+            if ctrl is not None and r.status_code == cstat and abs(ln - clen) <= 20:
                 continue
             bus.add_finding("Vhost bulundu: %s" % vh, "Info", base + "/",
-                            detail="HTTP %s (%d byte) | baseline %s (%d byte)" % (
-                                r.status_code, len(r.text or ""), bstat, blen),
-                            evidence="Host: %s" % vh, how="Host header fuzz", category="Vhost",
+                            detail="HTTP %s (%d byte) | baseline %s (%d byte) | control %s (%d byte)" % (
+                                r.status_code, ln, bstat, blen, cstat, clen),
+                            evidence="Host: %s" % vh, how="Host header fuzz + control", category="Vhost",
                             confidence="olasi", verification=["vhost"])
-
 
 class PermutationAgent(Agent):
     name = "PermutationAgent"

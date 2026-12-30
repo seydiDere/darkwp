@@ -106,7 +106,7 @@ except Exception as e:
 # 5) kritik icerik
 hr("5) KRITIK ICERIK KONTROLLERI")
 src = open("darkwp.py", encoding="utf-8").read()
-if 'bus.log(f" [!] --skip' in src:
+if "hicbir ajana uymadi" in src:
     problem("darkwp.py: --skip uyarisi hala basiliyor (fix_wp4 yok)")
 else:
     out("  darkwp.py: skip uyarisi susturulmus")

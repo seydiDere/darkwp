@@ -2,7 +2,37 @@
   "wordpress,x-powered-by|none": {
     "paramdeep": [
       0,
+      120
+    ]
+  },
+  "generic|none": {
+    "file": [
+      0,
+      58
+    ],
+    "authbypass": [
+      0,
+      2
+    ],
+    "template": [
+      0,
+      8
+    ]
+  },
+  "server,wordpress|Cloudflare": {
+    "paramdeep": [
+      0,
       80
+    ],
+    "digfile": [
+      28,
+      28
+    ]
+  },
+  "server,wordpress|none": {
+    "template": [
+      0,
+      8
     ]
   }
 }

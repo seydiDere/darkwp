@@ -1,0 +1,303 @@
+{
+  "host": "www.birhayalinpesinde.com",
+  "created": "2026-12-29T18:07:28",
+  "updated": "2026-12-29T18:58:17",
+  "revision": 13,
+  "tasks": [
+    {
+      "id": "T1",
+      "type": "enumerate",
+      "title": "WordPress kullanici adlarini XML-RPC uzerinden numaralandir",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "xmlrpc.php acik; wp.getUsersBlogs veya system.listMethods ile kullanici adlari ve XML-RPC yetenekleri dogrulanabilir.",
+      "updated": "2026-12-29T18:07:28",
+      "src": "ai"
+    },
+    {
+      "id": "T2",
+      "type": "enumerate",
+      "title": "WordPress cekirdek ve eklenti yolunu kesfet",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "Hedef WordPress gorunuyor; /wp-json/, /readme.html, /wp-content/ ve /wp-includes/ gibi standart yollar surum ve eklenti bilgisi verebilir.",
+      "updated": "2026-12-29T18:07:28",
+      "src": "ai"
+    },
+    {
+      "id": "T3",
+      "type": "test",
+      "title": "wp-login.php uzerinde dusuk etkili kimlik dogrulama testi yap",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "Giris sayfasi bilinen bir yuzey; kullanici adi numaralandirma ve temel parola politikasi testleri icin uygun.",
+      "updated": "2026-12-29T18:07:28",
+      "src": "ai"
+    },
+    {
+      "id": "T4",
+      "type": "discover",
+      "title": "recon + crawl",
+      "status": "blocked",
+      "attempts": 7,
+      "evidence": [
+        "links=0 points=0"
+      ],
+      "deps": [],
+      "note": "kanit yok",
+      "updated": "2026-12-29T18:57:38"
+    },
+    {
+      "id": "T5",
+      "type": "enumerate",
+      "title": "endpoint + parametre kesfi",
+      "status": "blocked",
+      "attempts": 3,
+      "evidence": [
+        "links=0 points=0",
+        "candidates=34"
+      ],
+      "deps": [],
+      "note": "kanit yok",
+      "updated": "2026-12-29T18:57:38"
+    },
+    {
+      "id": "T6",
+      "type": "test",
+      "title": "vuln testleri",
+      "status": "done",
+      "attempts": 3,
+      "evidence": [
+        "findings=1 verified=1"
+      ],
+      "deps": [],
+      "note": "",
+      "updated": "2026-12-29T18:57:38"
+    },
+    {
+      "id": "T7",
+      "type": "exploit",
+      "title": "somuru zinciri",
+      "status": "blocked",
+      "attempts": 3,
+      "evidence": [
+        "exploited=0"
+      ],
+      "deps": [],
+      "note": "kanit yok",
+      "updated": "2026-12-29T18:57:38"
+    },
+    {
+      "id": "T8",
+      "type": "verify",
+      "title": "kanit dogrulama",
+      "status": "done",
+      "attempts": 3,
+      "evidence": [
+        "verified=1/1"
+      ],
+      "deps": [],
+      "note": "",
+      "updated": "2026-12-29T18:57:38"
+    },
+    {
+      "id": "T9",
+      "type": "recover",
+      "title": "hata toparlama",
+      "status": "blocked",
+      "attempts": 3,
+      "evidence": [
+        "errors=110"
+      ],
+      "deps": [],
+      "note": "kanit yok",
+      "updated": "2026-12-29T18:57:38"
+    },
+    {
+      "id": "T10",
+      "type": "enumerate",
+      "title": "WordPress kullanici adlarini REST ve xmlrpc uzerinden dogrula",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "REST kullanici listesi ve xmlrpc acik; kullanici adlari parola denemeleri icin dogrudan hedef saglar.",
+      "updated": "2026-12-29T18:18:03",
+      "src": "ai"
+    },
+    {
+      "id": "T11",
+      "type": "test",
+      "title": "xmlrpc.php uzerinde sistem.listMethods ve pingback testi",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "xmlrpc acikken metod listesi ve pingback/SSRF davranisi dusuk maliyetle dogrulanabilir.",
+      "updated": "2026-12-29T18:18:03",
+      "src": "ai"
+    },
+    {
+      "id": "T12",
+      "type": "discover",
+      "title": "stage.birhayalinpesinde.com vhostunu kesfet",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "Bulunan stage vhostu gelistirme ortami olabilir; daha zayif yapilandirma ve bilgi sizintisi riski tasir.",
+      "updated": "2026-12-29T18:18:03",
+      "src": "ai"
+    },
+    {
+      "id": "T13",
+      "type": "enumerate",
+      "title": "XML-RPC kullanici numaralandirma",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "xmlrpc.php acik ve kullanici ifsasi var; system.listMethods ve wp.getUsersBlogs ile kullanici adlari dogrulanabilir.",
+      "updated": "2026-12-29T18:18:09",
+      "src": "ai"
+    },
+    {
+      "id": "T14",
+      "type": "discover",
+      "title": "stage vhost kesfi",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "stage.birhayalinpesinde.com bulundu; staging ortami daha zayif yapilandirma ve ek bilgi sizintisi sunabilir.",
+      "updated": "2026-12-29T18:18:09",
+      "src": "ai"
+    },
+    {
+      "id": "T15",
+      "type": "test",
+      "title": "Eksik guvenlik basliklarini dogrula",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "6 eksik baslik Medium bulgu; hangi basliklarin eksik oldugu netlestirilip dogrulanmali.",
+      "updated": "2026-12-29T18:18:09",
+      "src": "ai"
+    },
+    {
+      "id": "T16",
+      "type": "test",
+      "title": "Hassas dosya adaylarini dogrula",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": ".env, .git/config, yedek dosyalar gibi adaylar zaten listelenmis; HTTP durum kodu ve icerik dogrulamasi ile gercek sizinti olup olmadigi belirlenmeli.",
+      "updated": "2026-12-29T18:26:29",
+      "src": "ai"
+    },
+    {
+      "id": "T17",
+      "type": "enumerate",
+      "title": "Vhost alt alan adlarini kesfet",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "demo, dev, git, intranet, portal, shop, stage, test gibi vhost'lar bulunmus; bunlarin icerik ve erisim kontrolu ana domainden daha degerli olabilir.",
+      "updated": "2026-12-29T18:26:29",
+      "src": "ai"
+    },
+    {
+      "id": "T18",
+      "type": "test",
+      "title": "WordPress temel yuzeyini kontrol et",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "WP saglik skoru 1/13 ve surum bilgisi yok; /wp-json, /wp-login.php, /xmlrpc.php ve readme gibi temel uclarin durumu netlestirilmeli.",
+      "updated": "2026-12-29T18:26:29",
+      "src": "ai"
+    },
+    {
+      "id": "T19",
+      "type": "enumerate",
+      "title": "Vhost adaylarini HTTP/HTTPS ile dogrula",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "demo, dev, git, intranet, portal, stage, test gibi vhostlar bulundu; hangilerinin gercekten yanit verdigini ve farkli uygulama sundugunu belirlemek gerekir.",
+      "updated": "2026-12-29T18:26:40",
+      "src": "ai"
+    },
+    {
+      "id": "T20",
+      "type": "test",
+      "title": "XML-RPC yuzeyini test et",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "WordPress kullanici adlari ve pingback gibi riskler xmlrpc.php uzerinden dogrulanabilir; onceki turda test acik kalmis.",
+      "updated": "2026-12-29T18:26:40",
+      "src": "ai"
+    },
+    {
+      "id": "T21",
+      "type": "test",
+      "title": "Guvenlik basliklarini dogrula",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "Eksik guvenlik basliklari bulgusu var; hangi basliklarin eksik oldugunu kesinlestirmek rapor kalitesini artirir.",
+      "updated": "2026-12-29T18:26:40",
+      "src": "ai"
+    },
+    {
+      "id": "T22",
+      "type": "discover",
+      "title": "Ana sayfa icerik ve link kesfi",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "links=0 ve sample_links bos; crawl edilecek URL yok. Ana sayfayi tekrar cekip HTML icindeki link, script, form ve kaynaklari cikar.",
+      "updated": "2026-12-29T18:58:17",
+      "src": "ai"
+    },
+    {
+      "id": "T23",
+      "type": "enumerate",
+      "title": "WordPress parmak izi ve yuzey cikarimi",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "WP saglik kontrolu 0/3 OK dondu; WordPress varligi dogrulanmali. /wp-json, /wp-login.php, /readme.html ve /xmlrpc.php gibi standart yollar denenmeli.",
+      "updated": "2026-12-29T18:58:17",
+      "src": "ai"
+    },
+    {
+      "id": "T24",
+      "type": "test",
+      "title": "Hassas dosya ifsasi",
+      "status": "open",
+      "attempts": 0,
+      "evidence": [],
+      "deps": [],
+      "note": "Adaylar arasinda .env, .git ve .svn var; bunlar yuksek degerli bilgi sizintisi adaylari. GET ile durum kodu ve icerik tipi kontrol edilmeli.",
+      "updated": "2026-12-29T18:58:17",
+      "src": "ai"
+    }
+  ]
+}

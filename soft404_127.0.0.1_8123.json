@@ -1,0 +1,32 @@
+{
+  "host": "127.0.0.1_8123",
+  "ts": "2026-12-30T18:17:10",
+  "soft": false,
+  "probes": [
+    {
+      "status": 404,
+      "len": 460,
+      "title": "Error response",
+      "hash": "32c4d6c9c4b197c21d7c676b45635ef8"
+    },
+    {
+      "status": 404,
+      "len": 460,
+      "title": "Error response",
+      "hash": "32c4d6c9c4b197c21d7c676b45635ef8"
+    },
+    {
+      "status": 404,
+      "len": 460,
+      "title": "Error response",
+      "hash": "32c4d6c9c4b197c21d7c676b45635ef8"
+    }
+  ],
+  "sig": {
+    "soft": false,
+    "len": 460,
+    "status": 404,
+    "title": "Error response",
+    "hash": "32c4d6c9c4b197c21d7c676b45635ef8"
+  }
+}

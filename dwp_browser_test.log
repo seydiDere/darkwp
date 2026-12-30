@@ -1,0 +1,214 @@
+[96m[1m
+  ____             _  __        __  ____
+ |  _ \  __ _ _ __| |/ /_      / / |  _ \ _ __
+ | | | |/ _` | '__| ' // | /| / /  | |_) | '_ \
+ | |_| | (_| | |  | . \__/ |/ /   |  __/| |_) |
+ |____/ \__,_|_|  |_|\_\    /_/    |_|   | .__/
+        Tam Otonom Sizma v25.0
+[0m
+[92mOOB: http://10.55.207.254:41633[0m
+  [browser] playwright
+[1mHedef:[0m http://127.0.0.1:8123
+Log: darkwp_log_20261230_181513.log
+  [plugin] BasicAuthAgent
+  [plugin] BlindXSSAgent
+  [plugin] CSRFAgent
+  [plugin] DefaultPanelAgent
+  [plugin] DeserializationAgent
+  [plugin] ExternalToolsAgent
+  [plugin] FileUploadAgent
+  [plugin] RaceConditionAgent
+  [plugin] WPPluginAgent
+  [plugin] XXEOOBAgent
+  [plugin] ApiDeepAgent
+  [plugin] AuthSessionAgent
+  [plugin] ContentDiggerAgent
+  [plugin] JWTDeepAgent
+  [plugin] ParamMinerAgent
+  [plugin] PlannerGraphAgent
+  [plugin] AuthBypassDeepAgent
+  [plugin] AuthDiffAgent
+  [plugin] HPPAgent
+  [plugin] Log4ShellAgent
+  [plugin] NoSQLDeepAgent
+  [plugin] OAuthDeepAgent
+  [plugin] SSRFDeepAgent
+  [plugin] SmugglingAgent
+  [plugin] XXEDeepAgent
+  [plugin] DNSBruteAgent
+  [plugin] SourceMapAgent
+  [plugin] WaybackAgent
+  [plugin] ValidatorAgent
+  [plugin] AuthCrawlAgent
+  [plugin] MultiSessionIDORAgent
+  [plugin] SQLiChainAgent
+  [plugin] AttackChainAgent
+  [plugin] AutonomyAgent
+  [plugin] AdaptivePlannerAgent
+  [plugin] WordPressAutopwnAgent
+  [plugin] SensitiveDataAgent
+  [plugin] WPDeepAutopwnAgent
+  [plugin] PostExploitAgent
+  [plugin] CoordinationAgent
+  [plugin] WPPluginBackdoorAgent
+  [plugin] LFIChainAgent
+  [plugin] SQLiOutfileAgent
+  [plugin] SSRFGopherAgent
+  [plugin] MySQLPivotAgent
+  [plugin] HashCrackAgent
+  [plugin] RedisDeepAgent
+  [plugin] ReactorAgent
+  [plugin] LearningAgent
+  [plugin] JSEndpointAgent
+  [plugin] MobileApiAgent
+  [plugin] NotifyAgent
+  [plugin] WPPluginCVEAgent
+  [plugin] DeepVerifyAgent
+  [plugin] KnowledgeGraphAgent
+  [plugin] SubdomainExtraAgent
+  [plugin] WPUpdateCheckAgent
+  [plugin] HttpRetryAgent
+  [plugin] CloudBucketAgent
+  [plugin] GFAgent
+  [plugin] HygieneAgent
+  [plugin] KEVAgent
+  [plugin] PostureAgent
+  [plugin] WPHealthAgent
+  [plugin] AutoProxyAgent
+  [plugin] PTTAgent
+  [plugin] FaviconAgent
+  [plugin] PermutationAgent
+  [plugin] VhostAgent
+  [plugin] ZoneTransferAgent
+  [plugin] Soft404Agent
+  [plugin] AIPlannerAgent
+  [plugin] WPShellAgent
+  [plugin] WPWeakCredAgent
+  [plugin] WPLfiAgent
+[1m
+[A1] ReconAgent[0m
+  IP: [92m127.0.0.1[0m
+  Teknoloji: Server=SimpleHTTP/0.6 Python/3.14.11, WordPress
+  [94m[LOW][0m Server ifsasi [96m-> http://127.0.0.1:8123[0m
+  WAF: yok
+  Acik portlar: [92m5432[0m
+  [93m[MEDIUM][0m Hassas portlar acik [96m-> http://127.0.0.1:8123[0m
+  [93m[MEDIUM][0m Eksik Guvenlik Basliklari (6 adet) [96m-> http://127.0.0.1:8123[0m
+  Screenshot: shot_127.0.0.1_8123.png
+[1m
+[A2] CrawlAgent[0m
+  0 nokta, 312 link, 0 login
+[1m
+[A2b] BrowserCrawlerAgent[0m
+  1 yeni endpoint
+[1m
+[A2b2] FlowAgent[0m
+  [96m[INFO][0m Form sonrasi akis/URL degisti [96m-> http://127.0.0.1:8123/[0m
+  +0 endpoint, after_url=http://127.0.0.1:8123/
+[1m
+[A*] ToolAgent: subfinder[0m
+[1m
+[A*] ToolAgent: wpscan[0m
+[1m
+[A*] ToolAgent: nuclei[0m
+  [~] sure butcesi doldu -> SubdomainAgent atlandi
+[1m
+[A4] TemplateAgent[0m
+  [95m[ADAY][0m template @ http://127.0.0.1:8123
+  [95m[ADAY][0m template @ http://127.0.0.1:8123
+  [95m[ADAY][0m template @ http://127.0.0.1:8123
+  [95m[ADAY][0m template @ http://127.0.0.1:8123
+[1m
+[A5] SQLiAgent[0m
+[1m
+[A6] CMdiAgent[0m
+[1m
+[A7] LFIAgent[0m
+[1m
+[A8] SSRFAgent[0m
+[1m
+[A9] RedirectAgent[0m
+[1m
+[A10] XSSAgent[0m
+[1m
+[A11] DOMXSSAgent (playwright)[0m
+[1m
+[A13] SSTIAgent[0m
+[1m
+[A14] XXEAgent[0m
+[1m
+[A15] NoSQLAgent[0m
+[1m
+[A16] IDORAgent[0m
+[1m
+[A17] JWTAgent[0m
+[1m
+[A18] AuthBypassAgent[0m
+  [~] sure butcesi doldu -> TakeoverAgent atlandi
+[1m
+[A20] CRLFAgent[0m
+[1m
+[A21] CachePoisonAgent[0m
+  [~] sure butcesi doldu -> FileAgent atlandi
+  [~] sure butcesi doldu -> WPAgent atlandi
+[1m
+[A*] GraphQLAgent[0m
+[1m
+[A*] PrototypeAgent (client)[0m
+  [log4shell] local HTTP OOB ile LDAP callback alinamaz -> atlandi (--interactsh gerekli)
+
+[A52] DNSBruteAgent
+
+[A50] WaybackAgent (wayback + commoncrawl)
+  [93m[HATA:requests][0m HTTPSConnectionPool(host='index.commoncrawl.org', port=443): Read timed out. (read timeout=25)
+  [93m[HATA:urllib][0m The read operation timed out
+  [wayback] 0 yeni URL eklendi
+  [js-endpoint] 0 endpoint eklendi
+ [soft404] soft=False len=460 status=404 title='Error response'
+[1m
+[>] SIZMA DONGUSU (Q-learning)[0m
+  Toplam 4 aday
+  [~] sure butcesi doldu (sizma devam ediyor)
+  [93m[!][0m template @ http://127.0.0.1:8123 sizilamadi -> sonraki
+  [93m[!][0m template @ http://127.0.0.1:8123 sizilamadi -> sonraki
+  [93m[!][0m template @ http://127.0.0.1:8123 sizilamadi -> sonraki
+  [93m[!][0m template @ http://127.0.0.1:8123 sizilamadi -> sonraki
+[1m
+[A25] OOBFollowupAgent[0m
+  [profile] darkwp_profiles.json kaydedildi
+
+[A56] AdaptivePlannerAgent
+  [PLAN] wp_deep:high, deep_crawl:high, fallback_scan:medium
+  [PLAN] uygulandi
+
+[A60] WordPressAutopwnAgent
+
+[A62] SensitiveDataAgent
+
+[A61] WPDeepAutopwnAgent
+  [wp] harvest -> harvest_127.0.0.1_8123.json
+
+[A70] CoordinationAgent — paylasilan kara tahta:
+  [coord] categories: 4
+  [coord] urls: 2
+  [ucb] bandit kaydedildi -> darkwp_ucb.json
+  [graph] attack_graph_127.0.0.1_8123.json -> findings=4 endpoints=2 creds=0 backdoors=0
+ [gf] 60 ilginc URL siniflandirildi -> gf_127.0.0.1.json
+  [96m[INFO][0m COOP (Cross-Origin-Opener-Policy) yok [96m-> http://127.0.0.1:8123[0m
+  [96m[INFO][0m COEP (Cross-Origin-Embedder-Policy) yok [96m-> http://127.0.0.1:8123[0m
+  [96m[INFO][0m WP saglik: 0/13 kontrol OK [96m-> http://127.0.0.1:8123[0m
+ [wp-health] 0/13 kontrol OK | hata=2 -> wp_health_127.0.0.1.json
+ [ptt] 6 gorev | {'done': 4, 'blocked': 2} | darkwp_ptt_127.0.0.1_8123.json
+ [ai] karar=continue | gorev=3 | probe=3
+ [cred] kullanici=5 sifre=100208 | xmlrpc=kapali
+ [cred] login-url: http://127.0.0.1:8123/wp-login.php (1 aday)
+ [cred] 100 deneme - zayif sifre bulunamadi
+ [lfi] 50 deneme - yok
+[1m
+[>] DERIN TUR (escalation)[0m
+[1m
+[>] RAPOR[0m
+
+[92m=== OZET: http://127.0.0.1:8123 ===[0m
+  Bulgu:7 | Exploited:0 | Yeni:7 | Risk:19/100 | Istek:767
+  [92mRaporlar: rapor_127.0.0.1_8123_20261230_181731_25767.md | rapor_127.0.0.1_8123_20261230_181731_25767.html | rapor_127.0.0.1_8123_20261230_181731_25767.json | rapor_127.0.0.1_8123_20261230_181731_25767.sarif[0m

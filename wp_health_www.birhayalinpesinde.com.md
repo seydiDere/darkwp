@@ -1,62 +1,68 @@
 # WP Health - www.birhayalinpesinde.com
 
 - Hedef: `https://www.birhayalinpesinde.com`
-- Tarih: 2026-12-29T14:48:51
-- Kontroller: **8/13 OK** | Hata: **4** | WP bulgusu: **5**
+- Tarih: 2026-12-29T18:57:38
+- Kontroller: **0/3 OK** | Hata: **110** | WP bulgusu: **0**
 - WP: version=? | plugin=0
 
 ## Kontroller
 
 | Kontrol | Durum | Kod | Sure | Detay |
 |---|---|---|---|---|
-| wp-json | OK | 200 | 249ms | namespaces=10 routes=186 |
-| wp-login.php | OK | 200 | 306ms | login formu |
-| readme.html | FAIL | 403 | 267ms | versiyon bulunamadi |
-| wp users | OK | 200 | 1222ms | 25 kullanici: admin, ali-ata-tuz, ali-can-aydogan, damla-tuzun, deniz-pehlivan, ebru-bayrak, emre-eren, engin, erdi-ayan |
-| xmlrpc.php | OK | 200 | 557ms | 80 metot / system.multicall,pingback.ping,wp.getUsersBlogs,wp.uploadFile |
-| wp-admin | OK | 302 | 438ms | https://www.birhayalinpesinde.com/wp-login.php?redirect_to=https%3A%2F%2Fwww.birhayalinpesinde.com%2Fwp-admin%2F&reauth= |
-| author=1 | OK | 301 | 503ms | https://www.birhayalinpesinde.com/author/admin |
-| feed generator | OK | 200 | 1163ms | versiyon=6.1.17 |
-| sitemap | OK | 200 | 676ms | /wp-sitemap.xml |
-| debug.log | FAIL | 403 | 155ms | HTTP 403 |
-| uploads listing | FAIL | 200 | 319ms | HTTP 200 |
-| plugins listing | FAIL | 200 | 291ms | HTTP 200 |
-| wp-config yedek | FAIL | 403 | 847ms | HTTP 403 |
+| wp-json | FAIL | 0 | 12042ms | yanit yok (butce/timeout/aglama hatasi) |
+| wp-login.php | FAIL | 0 | 10740ms | yanit yok (butce/timeout/aglama hatasi) |
+| readme.html | FAIL | 0 | 10510ms | yanit yok (butce/timeout/aglama hatasi) |
 
 ## Fazlar
 
 | Faz | Durum | Sure | Hata |
 |---|---|---|---|
-| discover | OK | 936.59s |  |
-| exploit_all | OK | 72.14s |  |
+| discover | OK | 720.59s |  |
+| exploit_all | OK | 695.23s |  |
 
 ## Hatalar
 
-- `2026-12-29T14:32:03` **requests** (ConnectionError): HTTPConnectionPool(host='www.birhayalinpesinde.com', port=10000): Max retries exceeded with url: / (Caused by ReadTimeoutError("HTTPConnectionPool(host='www.birhayalinpesinde.com', port=10000): Read t
-- `2026-12-29T14:32:03` **requests** (ConnectionError): HTTPConnectionPool(host='www.birhayalinpesinde.com', port=8080): Max retries exceeded with url: / (Caused by ReadTimeoutError("HTTPConnectionPool(host='www.birhayalinpesinde.com', port=8080): Read tim
-- `2026-12-29T14:32:06` **urllib** (TimeoutError): timed out
-- `2026-12-29T14:32:06` **urllib** (TimeoutError): timed out
+- `2026-12-29T18:54:00` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:54:11` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:54:23` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:54:33` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:54:43` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:54:55` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:55:06` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:55:17` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:55:27` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:55:38` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:55:50` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:56:01` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:56:12` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:56:22` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:56:33` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:56:51` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:57:06` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:57:17` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:57:28` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
+- `2026-12-29T18:57:38` **urllib** (URLError): <urlopen error _ssl.c:1101: The handshake operation timed out>
 
 ## Log uyarilari (son 20)
 
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/kars-gezi-rehberi sizilamadi -> sonraki
--   [!] paramdeep @ https://www.birhayalinpesinde.com/basinda-birhayalinpesinde sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/admin.php sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/wp-admin sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/wp-login.php sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/login sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/signin sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/api sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/api/v2 sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/v2 sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/swagger.json sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/docs sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/graphql sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/package.json sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/config.js sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/app.js sizilamadi -> sonraki
+-   [!] file @ https://www.birhayalinpesinde.com/web.config sizilamadi -> sonraki
+-   [!] template @ https://www.birhayalinpesinde.com sizilamadi -> sonraki
+-   [!] template @ https://www.birhayalinpesinde.com sizilamadi -> sonraki
+-   [!] template @ https://www.birhayalinpesinde.com sizilamadi -> sonraki
+-   [!] template @ https://www.birhayalinpesinde.com sizilamadi -> sonraki
+-   [i] ChainAgent: acik port bilgisi yok (redis/es/mysql pivot atlandi)
 

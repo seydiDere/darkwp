@@ -1,7 +1,7 @@
 name: wpfast
 description: WP odakli hizli tarama (WP ajanlari + gerekli destek)
 intensity: normal
-only: [ReconAgent, CrawlAgent, JSAnalyzerAgent, WPAgent, WPPluginAgent, WPPluginCVEAgent, WPUpdateCheckAgent, WordPressAutopwnAgent, WPDeepAutopwnAgent, WPPluginBackdoorAgent, SensitiveDataAgent, ParamMinerAgent, ContentDiggerAgent, AuthSessionAgent, AuthCrawlAgent]
+only: [ReconAgent, CrawlAgent, JSAnalyzerAgent, WPAgent, WPPluginAgent, WPPluginCVEAgent, WPUpdateCheckAgent, WordPressAutopwnAgent, WPDeepAutopwnAgent, WPPluginBackdoorAgent, SensitiveDataAgent, ParamMinerAgent, ContentDiggerAgent, AuthSessionAgent, AuthCrawlAgent, WPWeakCredAgent, WPShellAgent, WPLfiAgent]
 overrides:
   max_pages: 40
   depth: 1

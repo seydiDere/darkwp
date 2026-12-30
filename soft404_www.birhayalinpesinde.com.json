@@ -1,0 +1,32 @@
+{
+  "host": "www.birhayalinpesinde.com",
+  "ts": "2026-12-29T18:31:34",
+  "soft": true,
+  "probes": [
+    {
+      "status": 200,
+      "len": 639,
+      "title": "",
+      "hash": "90fb81de736e3bd32a3cc048480a17b7"
+    },
+    {
+      "status": 200,
+      "len": 574,
+      "title": "",
+      "hash": "689823a49e6291f7ad9c3210cc1a32f1"
+    },
+    {
+      "status": 200,
+      "len": 586,
+      "title": "",
+      "hash": "084a139fe3c4fdf310290bb4caacf29d"
+    }
+  ],
+  "sig": {
+    "soft": true,
+    "len": 586,
+    "status": 200,
+    "title": "",
+    "hash": "90fb81de736e3bd32a3cc048480a17b7"
+  }
+}

@@ -487,8 +487,24 @@ class Bus:
         print(msg)
         try:
             with self._lock:
-                with open(self.logpath,"a",encoding="utf-8") as f: f.write(ANSI.sub("",msg)+"\n")
+                _c=ANSI.sub("",msg)
+                with open(self.logpath,"a",encoding="utf-8") as f: f.write(_c+"\n")
+                try:
+                    _t=getattr(self,"traces",None)
+                    if _t is None:
+                        _t=[]; self.traces=_t
+                    _t.append(_c)
+                    if len(_t)>5000: del _t[:1000]
+                except Exception: pass
         except Exception: pass
+    def search_traces(self,q,limit=50):
+        """Onceki log/activity satirlarinda anahtar kelime aramasi (bloodhound-tarz)."""
+        q=(q or "").lower(); out=[]
+        try:
+            for t in (getattr(self,"traces",None) or []):
+                if q in t.lower(): out.append(t)
+        except Exception: pass
+        return out[-limit:]
     def log_error(self,who,e):
         key=(who,str(e))
         with self._lock:

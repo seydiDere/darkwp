@@ -1,0 +1,32 @@
+{
+  "host": "www.rnwinery.co.il",
+  "ts": "2026-12-30T10:04:17",
+  "soft": true,
+  "probes": [
+    {
+      "status": 200,
+      "len": 650,
+      "title": "",
+      "hash": "b9431bde71808232a5ae7e029095963f"
+    },
+    {
+      "status": 200,
+      "len": 722,
+      "title": "",
+      "hash": "b7cb3b5f32de17494c0943c396b649ef"
+    },
+    {
+      "status": 200,
+      "len": 748,
+      "title": "",
+      "hash": "0099824d6921ea983250095e3ef64daf"
+    }
+  ],
+  "sig": {
+    "soft": true,
+    "len": 722,
+    "status": 200,
+    "title": "",
+    "hash": "b9431bde71808232a5ae7e029095963f"
+  }
+}
