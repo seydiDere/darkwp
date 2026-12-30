@@ -54,3 +54,22 @@ dış araç entegrasyonu ve şifre denemesi güçlendirildi.
 - `difficulty`: wpscan API token yoksa eklenti CVE'leri sınırlı görünebilir (ücretsiz token eklenebilir).
 - Wordlist 100k'dır; 1.000.000 deneme için `--cred-max 1000000` + birden çok kullanıcı/şifre
   kombinasyonu gerekir (5 kullanıcı × 100k = 500k). Daha büyük liste (1M) eklenebilir.
+
+## Kullanım örnekleri (yeni bayraklar)
+```bash
+# Tarayıcı (Playwright + Termux chromium) acik tam tarama
+python darkwp.py -u https://hedef --browser
+
+# Sifre denemesi: 100k listeyle, 1.000.000 deneme butcesi, spray sirasi
+python darkwp.py -u https://hedef --cred-max 1000000 --cred-batch 50 --cred-order spray
+
+# Sadece WP kimlik odakli profilli tarama (wpscan kullanici + XML-RPC multicall)
+python engines.py run wpcred -u https://hedef
+
+# wpscan ince ayar (ortam degiskenleri)
+DARKWP_NO_WPSCAN=1                 # wpscan'i tamamen atla
+DARKWP_WPSCAN_ENUM="u"            # sadece kullanici enumerasyonu
+DARKWP_WPSCAN_TOKEN="xxx"         # wpscan API token (eklenti CVE verisi)
+DARKWP_NO_SQLMAP=1                # sqlmap'i atla
+DARKWP_CRED_ORDER=user            # eski kullanici-bazli deneme sirasi
+```
