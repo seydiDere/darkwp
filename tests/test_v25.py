@@ -127,3 +127,18 @@ class TestAttemptOrder(unittest.TestCase):
         import agents.tier36 as t36
         out = t36._build_attempts(["u1", "u2"], ["p1", "p2"], 4, order="user")
         self.assertEqual(out, [("u1", "p1"), ("u1", "p2"), ("u2", "p1"), ("u2", "p2")])
+
+
+class TestWpscanMergeToWp(unittest.TestCase):
+    def test_merge(self):
+        ta = dw.ToolAgent()
+        bus = _DummyBus()
+        ta._wp_merge(bus, {
+            "version": {"number": "6.6.2"},
+            "plugins": {"elementor": {"version": {"number": "3.24.4"}}},
+            "users": {"admin": {}},
+        })
+        wp = bus.data.get("wp")
+        self.assertEqual(wp["version"], "6.6.2")
+        self.assertEqual(wp["plugins"]["elementor"], "3.24.4")
+        self.assertIn("admin", wp["users"])

@@ -1226,6 +1226,7 @@ class ToolAgent(Agent):
         if not os.path.exists(outfile): return
         try:
             j=json.load(open(outfile,encoding="utf-8"))
+            self._wp_merge(bus, j)
             ver=(j.get("version") or {})
             if ver.get("number"):
                 bus.data.setdefault("wps",{})["version"]=ver.get("number")
@@ -1244,6 +1245,28 @@ class ToolAgent(Agent):
                 bus.data["wp_users"]=us; bus.log("  wpscan kullanicilar: "+", ".join(sorted(us)[:10]))
         except Exception as e:
             bus.log_error("wpscan-parse",e)
+    def _wp_merge(self,bus,j):
+        try:
+            wpd=bus.data.get("wp")
+            if not isinstance(wpd,dict):
+                wpd=bus.data["wp"]={"base":(bus.target.rstrip("/")+"/"),"plugins":{},"themes":{},"users":[],"version":None}
+            vn=((j.get("version") or {}).get("number") or "")
+            if vn and not wpd.get("version"): wpd["version"]=vn
+            for pn,pd in (j.get("plugins") or {}).items():
+                pv=((pd.get("version") or {}).get("number") or "")
+                if pv:
+                    try: wpd.setdefault("plugins",{})[pn]=pv
+                    except Exception: pass
+            for tn,td in (j.get("themes") or {}).items():
+                tv=((td.get("version") or {}).get("number") or "")
+                if tv:
+                    try: wpd.setdefault("themes",{})[tn]=tv
+                    except Exception: pass
+            us=list(wpd.get("users") or [])
+            for login in (j.get("users") or {}):
+                if login and login not in us: us.append(str(login))
+            wpd["users"]=us
+        except Exception: pass
     def sqlmap(self,bus):
         exe=shutil.which("sqlmap")
         if not exe or os.environ.get("DARKWP_NO_SQLMAP"): return
