@@ -283,6 +283,14 @@ class Root(BoxLayout):
             chips.add_widget(b)
         r.add_widget(chips)
 
+        gchips = BoxLayout(size_hint_y=None, height=dp(30), spacing=dp(4))
+        for glabel, gv in (("Hedef yok", ""), ("Admin", "admin_access"),
+                           ("RCE", "rce"), ("Tam ele gecir", "full_compromise")):
+            gb = Button(text=glabel, font_size=sp(10))
+            gb.bind(on_release=lambda inst, v=gv: self._set_goal(v))
+            gchips.add_widget(gb)
+        r.add_widget(gchips)
+
         self.lbl_stage = Label(text="Hazir.", size_hint_y=None, height=dp(20), font_size=sp(13),
                                color=(0.7, 0.9, 0.9, 1))
         r.add_widget(self.lbl_stage)
@@ -498,6 +506,13 @@ class Root(BoxLayout):
     def on_save_settings(self, *a):
         save_settings(self._collect_settings())
         self.footer.text = "Ayarlar kaydedildi."
+
+    def _set_goal(self, v):
+        try:
+            self.goal.text = v or ""
+            self.footer.text = "Hedef: " + (v or "yok")
+        except Exception:
+            pass
 
     def _preset(self, mode):
         if mode == "full":
