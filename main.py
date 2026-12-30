@@ -212,6 +212,7 @@ class Root(BoxLayout):
         self.sm.add_widget(self._make_log_screen())
         self.sm.add_widget(self._make_result_screen())
         self.sm.add_widget(self._make_settings_screen())
+        self.sm.add_widget(self._make_history_screen())
         self.add_widget(self.sm)
         self._build_tabs()
         self.footer = Label(text="Hazir.", size_hint_y=None, height=dp(22), font_size=sp(12),
@@ -234,7 +235,7 @@ class Root(BoxLayout):
         self.tabbar = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(3))
         self.tabs = {}
         for key, label in (("scan", "Tara"), ("disc", "Kesif"), ("log", "Akis"),
-                           ("res", "Bulgular"), ("set", "Ayarlar")):
+                           ("res", "Bulgular"), ("hist", "Gecmis"), ("set", "Ayarlar")):
             b = Button(text=label, font_size=sp(13))
             b.bind(on_release=lambda inst, k=key: self._tab(k))
             self.tabbar.add_widget(b)
@@ -245,6 +246,9 @@ class Root(BoxLayout):
     def _tab(self, key):
         try: self.sm.current = key
         except Exception: pass
+        if key == "hist":
+            try: self._refresh_history()
+            except Exception: pass
         for k, b in self.tabs.items():
             b.background_color = (0.05, 0.5, 0.55, 1) if k == key else (0.25, 0.25, 0.3, 1)
 
@@ -305,6 +309,54 @@ class Root(BoxLayout):
         r.add_widget(self.disc_box)
         sc.add_widget(r)
         return sc
+
+    # ---------- Geçmiş ----------
+    def _make_history_screen(self):
+        sc = Screen(name="hist")
+        r = BoxLayout(orientation="vertical", padding=dp(6), spacing=dp(4))
+        r.add_widget(Label(text="Gecmis taramalar (SQLite)", size_hint_y=None, height=dp(18),
+                           font_size=sp(12), color=(0.7, 0.9, 0.9, 1)))
+        self.hist_box = TextInput(text="", readonly=True, multiline=True, font_size=sp(11),
+                                  size_hint=(1, 1))
+        r.add_widget(self.hist_box)
+        hb = BoxLayout(size_hint_y=None, height=dp(38), spacing=dp(6))
+        b1 = Button(text="Yenile", font_size=sp(12)); b1.bind(on_release=lambda *a: self._refresh_history())
+        b2 = Button(text="Son hedefi kullan", font_size=sp(12)); b2.bind(on_release=self._use_last_target)
+        hb.add_widget(b1); hb.add_widget(b2)
+        r.add_widget(hb)
+        sc.add_widget(r)
+        return sc
+
+    def _refresh_history(self):
+        lines = []
+        try:
+            import sqlite3
+            dbp = os.path.join(BASE, "darkwp.sqlite3")
+            if not os.path.exists(dbp):
+                self.hist_box.text = "Kayit yok (henuz tarama yapilmamis)."
+                return
+            con = sqlite3.connect(dbp)
+            cur = con.execute("SELECT target, COUNT(*), SUM(exploited), MAX(last_seen) FROM findings GROUP BY target ORDER BY MAX(last_seen) DESC")
+            for tgt, cnt, exp, last in cur.fetchall():
+                lines.append("%s\n   bulgu=%s  sizma=%s  son=%s" % (tgt, cnt, exp or 0, (last or "")[:16]))
+            con.close()
+        except Exception as e:
+            lines.append("Hata: " + str(e)[:120])
+        self.hist_box.text = "\n".join(lines) if lines else "Henuz kayitli tarama yok."
+        self._last_target = None
+        try:
+            if lines and "://" in lines[0]:
+                self._last_target = lines[0].split("\n")[0].strip()
+        except Exception: pass
+
+    def _use_last_target(self, *a):
+        t = getattr(self, "_last_target", None)
+        if t:
+            self.url.text = t
+            self._tab("scan")
+            self.footer.text = "Son hedef yuklendi: " + t[:60]
+        else:
+            self.footer.text = "Kayitli hedef yok."
 
     # ---------- Ayarlar ----------
     def _make_settings_screen(self):
